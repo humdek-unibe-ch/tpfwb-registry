@@ -218,15 +218,19 @@ function buildMobilePreview(args, seed) {
       requiredApiVersion: str(args['required-api-version']) || seed.backendCompatibility?.requiredApiVersion,
     },
     mobileRendererVersion: str(args['mobile-renderer-version']) || seed.mobileRendererVersion,
-    // RN/Expo are canonical TOP-LEVEL fields, but tolerate a seed descriptor
-    // that only carried them under `builtFrom` (older mobile-repo emitters): the
-    // flag wins, then the seed's top-level value, then the builtFrom provenance.
-    // Without this fallback the MANUAL `--from <descriptor>` publish path would
-    // silently drop them and the manager's plugin gate would falsely block any
-    // plugin declaring compatibility.reactNative / compatibility.expoSdk.
-    reactNativeVersion:
-      str(args['react-native-version']) || seed.reactNativeVersion || str(seed.builtFrom?.reactNative),
-    expoSdkVersion: str(args['expo-sdk-version']) || seed.expoSdkVersion || str(seed.builtFrom?.expoSdk),
+    // RN/Expo are canonical TOP-LEVEL fields only (CLI flag or seed top-level).
+    // A descriptor that carries them only under `builtFrom` is refused: no
+    // silent recovery from provenance.
+    reactNativeVersion: requireTopLevel(
+      'reactNativeVersion',
+      str(args['react-native-version']) || seed.reactNativeVersion,
+      '--react-native-version',
+    ),
+    expoSdkVersion: requireTopLevel(
+      'expoSdkVersion',
+      str(args['expo-sdk-version']) || seed.expoSdkVersion,
+      '--expo-sdk-version',
+    ),
     bundledPlugins,
   });
 }
@@ -295,6 +299,20 @@ function required(args, key) {
   const v = str(args[key]);
   if (!v) throw new Error(`--${key} is required.`);
   return v;
+}
+
+/**
+ * Require a mobile-preview top-level field from the CLI flag or the seed.
+ * Names the field and the flag so a missing value is actionable; never falls
+ * back to `builtFrom` provenance.
+ */
+function requireTopLevel(field, value, flag) {
+  if (!str(value)) {
+    throw new Error(
+      `mobile-preview ${field} is required (set ${flag} or put "${field}" at the top level of the seed descriptor; builtFrom alone is not enough).`,
+    );
+  }
+  return value;
 }
 
 export function parseArgs(rest) {

@@ -3,7 +3,7 @@
 Audience: Registry maintainers and SelfHelp Manager developers.
 Status: active.
 Applies to: `sh2-plugin-registry`, `sh-selfhelp_mobile`, `sh-manager`.
-Last verified: 2026-06-23.
+Last verified: 2026-12-04.
 Source of truth: `mobile-preview-release.schema.json`, `registry.schema.json`, `scripts/assemble-release.mjs` (`buildMobilePreview`), `scripts/publish-release.mjs`, `.github/workflows/auto-mobile-preview-release.yml`, and `sh-selfhelp_mobile/.github/workflows/web-preview-release.yml`.
 
 The `selfhelp-mobile-preview` image is the Expo **web export** of the SelfHelp
@@ -30,15 +30,15 @@ plus two mobile-specific fields (schema: `mobile-preview-release.schema.json`):
 | `builtFrom` | Build provenance such as `{sharedPackageVersion, expoSdk, reactNative}`. |
 | `backendCompatibility` | `{requiredCoreRange, requiredApiVersion}` — the backend (`core`) range + API version the image needs (it calls the private `/cms-api` through its proxy). |
 | `mobileRendererVersion` | The mobile renderer contract the image is built against, mirroring `@selfhelp/shared` `MOBILE_RENDERER_VERSION`. Plugin `compatibility.mobile` ranges gate against this. |
-| `reactNativeVersion` | React Native version in the preview image. Plugin `compatibility.reactNative` ranges gate against this. May be derived from `builtFrom.reactNative` by the auto workflow. |
-| `expoSdkVersion` | Expo SDK version in the preview image. Plugin `compatibility.expoSdk` ranges gate against this. May be derived from `builtFrom.expoSdk` by the auto workflow. |
+| `reactNativeVersion` | Required. React Native version in the preview image. Plugin `compatibility.reactNative` ranges gate against this. Must be a top-level field on the descriptor; `builtFrom.reactNative` alone is refused. |
+| `expoSdkVersion` | Required. Expo SDK version in the preview image. Plugin `compatibility.expoSdk` ranges gate against this. Must be a top-level field on the descriptor; `builtFrom.expoSdk` alone is refused. |
 | `bundledPlugins[]` | The curated official-plugin packages baked into the image: `{id, version, mobilePackage, mobilePackageVersion}`. Every other plugin falls back to the in-preview "open on web" deep link. |
 | `security` | `{signature, keyId, signedPayloadSha256}` — Ed25519 over the canonical JSON of the document **without** `security` (byte-identical to every other signed release here). |
 
 ## Registry index ref
 
-`registry.json` carries one ref per published version under the optional
-`mobilePreview[]` array (additive — bumps `registry.schemaVersion` to `1.1`):
+`registry.json` carries one ref per published version under the required
+`mobilePreview[]` array (an empty array is fine):
 
 ```jsonc
 {

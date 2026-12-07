@@ -88,6 +88,8 @@ test('buildPublishArgs + assembleRelease produce a schema-valid mobile-preview r
     digest: `sha256:${'e'.repeat(64)}`,
     backendCompatibility: { requiredCoreRange: '>=0.1.0 <0.2.0', requiredApiVersion: '0.1.0' },
     mobileRendererVersion: '0.1.0',
+    reactNativeVersion: '0.83.6',
+    expoSdkVersion: '55.0.23',
     bundledPlugins: [
       { id: 'sh2-shp-survey-js', version: '0.2.23', mobilePackage: '@humdek/sh2-shp-survey-js-mobile', mobilePackageVersion: '0.2.23' },
     ],
@@ -97,16 +99,27 @@ test('buildPublishArgs + assembleRelease produce a schema-valid mobile-preview r
     version: '0.2.0',
     channel: 'test',
     digests: { image: `sha256:${'f'.repeat(64)}` },
-    metadata: { requiredCoreRange: '>=0.1.19 <0.2.0', requiredApiVersion: '0.1.0', mobileRendererVersion: '0.1.0', sharedPackageVersion: '1.15.0' },
+    metadata: {
+      requiredCoreRange: '>=0.1.19 <0.2.0',
+      requiredApiVersion: '0.1.0',
+      mobileRendererVersion: '0.1.0',
+      reactNativeVersion: '0.83.6',
+      expoSdkVersion: '55.0.23',
+      sharedPackageVersion: '1.15.0',
+    },
   });
   assert.equal(args.image, 'ghcr.io/humdek-unibe-ch/selfhelp-mobile-preview:0.2.0');
   assert.equal(args['mobile-renderer-version'], '0.1.0');
+  assert.equal(args['react-native-version'], '0.83.6');
+  assert.equal(args['expo-sdk-version'], '55.0.23');
 
   const body = assembleRelease('mobile-preview', args, seedDescriptor);
   assert.equal(body.kind, 'selfhelp-mobile-preview-release');
   assert.equal(body.id, 'selfhelp-mobile-preview-0.2.0');
   assert.equal(body.digest, `sha256:${'f'.repeat(64)}`, 'image digest from inputs overrides the seed');
   assert.equal(body.backendCompatibility.requiredCoreRange, '>=0.1.19 <0.2.0');
+  assert.equal(body.reactNativeVersion, '0.83.6');
+  assert.equal(body.expoSdkVersion, '55.0.23');
   assert.equal(body.bundledPlugins.length, 1, 'bundled set carried from the emitted descriptor');
   assert.equal(body.bundledPlugins[0].mobilePackage, '@humdek/sh2-shp-survey-js-mobile');
   assert.equal(body.security, undefined);

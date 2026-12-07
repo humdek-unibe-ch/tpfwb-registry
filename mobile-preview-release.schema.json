@@ -4,7 +4,7 @@
     "title": "SelfHelp mobile-preview release (signed)",
     "description": "A signed SelfHelp mobile-preview release: a ready-built Expo web export image (served under /mobile-preview with a narrow same-origin backend proxy) plus backend compatibility metadata, the advertised mobile renderer contract version, and the curated bundled-plugin set. Peer of frontend-release.schema.json. Consumed by sh-manager. Mirrors @selfhelp/shared MobilePreviewRelease.",
     "type": "object",
-    "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "mobileRendererVersion", "bundledPlugins", "security"],
+    "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "mobileRendererVersion", "reactNativeVersion", "expoSdkVersion", "bundledPlugins", "security"],
     "additionalProperties": true,
     "properties": {
         "kind": {"const": "selfhelp-mobile-preview-release"},

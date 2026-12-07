@@ -153,12 +153,22 @@ jobs:
           }
           const digest = d.digest || claimed;
           if (!digest) { console.error('::error::no image digest in descriptor or payload.'); process.exit(1); }
+          // Top-level reactNativeVersion / expoSdkVersion are required; never
+          // recover them from builtFrom provenance (assemble-release refuses that too).
+          if (!d.reactNativeVersion) {
+            console.error('::error::descriptor is missing top-level reactNativeVersion (builtFrom alone is not enough).');
+            process.exit(1);
+          }
+          if (!d.expoSdkVersion) {
+            console.error('::error::descriptor is missing top-level expoSdkVersion (builtFrom alone is not enough).');
+            process.exit(1);
+          }
           const meta = {
             requiredCoreRange: d.backendCompatibility?.requiredCoreRange,
             requiredApiVersion: d.backendCompatibility?.requiredApiVersion,
             mobileRendererVersion: d.mobileRendererVersion,
-            reactNativeVersion: d.reactNativeVersion ?? d.builtFrom?.reactNative,
-            expoSdkVersion: d.expoSdkVersion ?? d.builtFrom?.expoSdk,
+            reactNativeVersion: d.reactNativeVersion,
+            expoSdkVersion: d.expoSdkVersion,
             sharedPackageVersion: d.builtFrom?.sharedPackageVersion,
           };
           const out = process.env.GITHUB_OUTPUT;
