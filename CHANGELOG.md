@@ -39,6 +39,10 @@ serves — those are versioned in their own repositories and pinned per entry.
   manifest schema refuses, so `build-registry` could not validate their
   snapshots. `plugins[]` is empty until SurveyJS 0.5.0 is published through its
   signed release flow (decided 2026-12-05).
+- **The `sh2-shp-survey-js` 0.4.0 release published on `origin/main`.** It was
+  dropped when merging `origin/main`, for the same reason: its manifest still
+  declares the route `permission` shorthand, which the synced manifest schema
+  refuses. The merge keeps the index's new `publishedAt`.
 
 ## [1.1.3] - 2026-12-04
 
