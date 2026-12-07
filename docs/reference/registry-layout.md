@@ -3,7 +3,7 @@
 Audience: Plugin authors and registry maintainers.
 Status: active.
 Applies to: `sh2-plugin-registry`.
-Last verified: 2026-06-23.
+Last verified: 2026-12-05.
 Source of truth: `registry.json`, `registry.schema.json`, `plugin-release.schema.json`, `core-release.schema.json`, `frontend-release.schema.json`, `scheduler-release.schema.json`, `worker-release.schema.json`, `mobile-preview-release.schema.json`, `compatibility.schema.json`, `trusted-keys.schema.json`, `advisory-feed.schema.json`, `plugin-manifest.schema.json`, and the repository tree.
 
 ## Unified registry (core + frontend + plugins)
@@ -112,6 +112,8 @@ Every plugin version that ships through this registry has:
 - one `artifacts/<id>-<version>.shplugin` install artifact (the backend downloads + checksum-verifies it, then extracts + self-hosts the runtime),
 - one signed `releases/plugins/<id>-<version>.json` document that pins the archive URL + SHA-256 and declares `compatibility.{core,pluginApi}`, plus an Ed25519 `security` block,
 - one ref in `registry.json` `plugins[]` (`{id, version, channel, releaseUrl}`).
+
+`build-registry` validates every `manifests/*.json` against the vendored `plugin-manifest.schema.json`, which is byte-identical to the host's. A host schema change that refuses an older manifest shape therefore retires the releases that carry it (before 1.0, with nothing installed): the ref, signed release document, manifest snapshot and `.shplugin` of each are removed together. Example: the SurveyJS releases 0.1.0 to 0.3.4 were removed on 2026-12-05 when the host stopped accepting the route `permission` shorthand. `plugins[]` may be empty.
 
 ## How a host uses the registry
 

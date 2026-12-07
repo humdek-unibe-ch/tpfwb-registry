@@ -299,74 +299,7 @@
             "releaseUrl": "releases/worker/selfhelp-worker-0.1.0.json"
         }
     ],
-    "plugins": [
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.1.0",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.1.0.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.2.0",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.2.0.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.2.1",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.2.1.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.2.22",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.2.22.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.2.23",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.2.23.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.2.24",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.2.24.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.3.0",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.3.0.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.3.1",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.3.1.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.3.2",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.3.2.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.3.3",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.3.3.json"
-        },
-        {
-            "id": "sh2-shp-survey-js",
-            "version": "0.3.4",
-            "channel": "stable",
-            "releaseUrl": "releases/plugins/sh2-shp-survey-js-0.3.4.json"
-        }
-    ],
+    "plugins": [],
     "mobilePreview": [
         {
             "id": "selfhelp-mobile-preview-0.1.21",
