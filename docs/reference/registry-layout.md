@@ -25,7 +25,7 @@ standalone signed release document:
 | `frontend[]` | Release refs → `releases/frontend/<id>.json`. |
 | `scheduler[]` | First-class scheduled-jobs-runner release refs → `releases/scheduler/<id>.json`. |
 | `worker[]` | First-class Messenger-worker release refs → `releases/worker/<id>.json`. |
-| `mobilePreview[]` | **Multi-version** `selfhelp-mobile-preview` image release refs → `releases/mobile-preview/<id>.json`. Optional (additive, `registry.schemaVersion` `1.1`). |
+| `mobilePreview[]` | **Multi-version** `selfhelp-mobile-preview` image release refs → `releases/mobile-preview/<id>.json`. Required on every registry index (an empty array is fine). |
 | `trustedKeysUrl` | Path to `keys/trusted-keys.json` (public Ed25519 keys). |
 | `advisoriesUrl` | Path to `advisories.json` (security advisory feed). |
 

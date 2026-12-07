@@ -124,9 +124,9 @@ for (const ref of registry.worker ?? []) {
   const release = loadJson(ref.releaseUrl);
   if (validate('worker-release.schema.json', ref.releaseUrl, release)) verifyRelease(release, ref.releaseUrl, trustedKeys);
 }
-// Mobile-preview releases (additive registry schemaVersion 1.1): one ref per
+// Mobile-preview releases are required on the index (schema); one ref per
 // version, each a signed mobile-preview-release.schema.json doc verified here.
-for (const ref of registry.mobilePreview ?? []) {
+for (const ref of registry.mobilePreview) {
   const release = loadJson(ref.releaseUrl);
   if (validate('mobile-preview-release.schema.json', ref.releaseUrl, release)) verifyRelease(release, ref.releaseUrl, trustedKeys);
 }

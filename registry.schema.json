@@ -4,13 +4,13 @@
     "title": "SelfHelp plugin registry (canonical v1.0)",
     "description": "Schema for registry.json files served as a SelfHelp plugin source. One canonical schema across the public registry, private registries, and the embedded ResolvedSource the backend hands to the installer. See docs/plugins/registry-and-channels.md.",
     "type": "object",
-    "required": ["schemaVersion", "plugins"],
+    "required": ["schemaVersion", "plugins", "mobilePreview"],
     "additionalProperties": false,
     "properties": {
         "schemaVersion": {
             "type": "string",
             "enum": ["1.0", "1.1"],
-            "description": "1.1 adds the additive `mobilePreview` release-ref array; older managers ignore the unknown array, so 1.0 consumers stay compatible."
+            "description": "Registry schema major. `mobilePreview` is required on every registry index (an empty array is fine). `1.1` was the first version that documented the field."
         },
         "requiresManager": {
             "type": "string",
@@ -68,7 +68,7 @@
         },
         "mobilePreview": {
             "type": "array",
-            "description": "SelfHelp mobile-preview releases (signed Expo web-export images served under /mobile-preview). Additive (registry schemaVersion 1.1): one ref per version, each pointing at a signed mobile-preview-release.schema.json document. Older managers ignore the unknown array.",
+            "description": "SelfHelp mobile-preview releases (signed Expo web-export images served under /mobile-preview). Required on every registry index (an empty array is fine): one ref per version, each pointing at a signed mobile-preview-release.schema.json document.",
             "items": {"$ref": "#/$defs/releaseRef"}
         }
     },
