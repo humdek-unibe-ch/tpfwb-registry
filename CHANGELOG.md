@@ -12,6 +12,34 @@ This file tracks the **registry content and tooling** (schemas, scripts, layout,
 trust model), not the versions of the individual plugins or platform releases it
 serves — those are versioned in their own repositories and pinned per entry.
 
+## [1.1.4] - 2026-12-04
+
+### Changed
+
+- **No legacy mobile-preview shapes.** `assemble-release.mjs` and the
+  auto-mobile-preview workflow take `reactNativeVersion` / `expoSdkVersion` from
+  top-level fields (or CLI flags) only and refuse a descriptor that carries them
+  only under `builtFrom`. `mobile-preview-release.schema.json` requires both
+  fields. `registry.schema.json` and `validate-unified.mjs` require
+  `mobilePreview` on every registry index (an empty array is fine). Covered by
+  the assemble-release unit test that refuses a builtFrom-only seed.
+- **Plugin manifest schema synced with the host for plugin API 0.5.0**
+  (`sh-selfhelp_backend` task `2026-12-04-sh1-leftovers`).
+  `plugin-manifest.schema.json` is again byte-identical to
+  `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`: a route
+  declares `permissions`, the shorthand `permission` is refused.
+
+### Removed
+
+- **The 11 retired `sh2-shp-survey-js` releases (0.1.0 to 0.3.4).** Their refs
+  in `registry.json` `plugins[]`, signed release documents, manifest snapshots,
+  `.shplugin` artifacts and the ten unreferenced `artifacts/sh2-shp-survey-js-0.2.*`
+  folders are gone. Every one declared `compatibility.pluginApi >=0.1.0 <0.2.0`
+  (no current host can install it) and a route `permission`, which the synced
+  manifest schema refuses, so `build-registry` could not validate their
+  snapshots. `plugins[]` is empty until SurveyJS 0.5.0 is published through its
+  signed release flow (decided 2026-12-05).
+
 ## [1.1.3] - 2026-12-04
 
 ### Changed
