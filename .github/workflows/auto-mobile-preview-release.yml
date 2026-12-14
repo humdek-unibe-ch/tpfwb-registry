@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# AUTO selfhelp-mobile-preview release candidates.
+# AUTO tpfwb-mobile-preview release candidates.
 #
-# When sh-selfhelp_mobile publishes the `selfhelp-mobile-preview` image for a new
+# When tpfwb-mobile publishes the `tpfwb-mobile-preview` image for a new
 # tag (web-preview-release.yml), it emits an UNSIGNED registry descriptor
 # (mobile-preview-release.json) carrying the real image ref + digest, the
 # advertised mobileRendererVersion, and the curated bundledPlugins, and dispatches
@@ -20,7 +20,7 @@
 # from the emitted descriptor; the digest from the payload is cross-checked.
 #
 # Triggers:
-#   - repository_dispatch from sh-selfhelp_mobile (instant; needs a
+#   - repository_dispatch from tpfwb-mobile (instant; needs a
 #     REGISTRY_DISPATCH_TOKEN secret in the mobile repo);
 #   - workflow_dispatch (manual replay of a single version).
 
@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "selfhelp-mobile-preview version (semver, without leading v)"
+        description: "tpfwb-mobile-preview version (semver, without leading v)"
         required: true
         type: string
       repo:
@@ -59,8 +59,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      SELFHELP_SIGNING_KEY: ${{ secrets.SELFHELP_SIGNING_KEY }}
-      SELFHELP_SIGNING_KEY_ID: ${{ secrets.SELFHELP_SIGNING_KEY_ID }}
+      TPFWB_SIGNING_KEY: ${{ secrets.TPFWB_SIGNING_KEY }}
+      TPFWB_SIGNING_KEY_ID: ${{ secrets.TPFWB_SIGNING_KEY_ID }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -96,7 +96,7 @@ jobs:
           fi
           [ -n "$version" ] || { echo "::error::version is required."; exit 1; }
           # Default the descriptor repo to the org's mobile repo.
-          [ -n "$repo" ] || repo="${OWNER}/sh-selfhelp_mobile"
+          [ -n "$repo" ] || repo="${OWNER}/tpfwb-mobile"
           {
             echo "version=$version"
             echo "repo=$repo"
@@ -179,9 +179,9 @@ jobs:
           NODE
 
       - name: Refuse to dev-sign a non-test release
-        if: steps.dup.outputs.duplicate != 'true' && steps.vars.outputs.channel != 'test' && env.SELFHELP_SIGNING_KEY == ''
+        if: steps.dup.outputs.duplicate != 'true' && steps.vars.outputs.channel != 'test' && env.TPFWB_SIGNING_KEY == ''
         run: |
-          echo "::error::channel '${{ steps.vars.outputs.channel }}' requires the production signing key. Set SELFHELP_SIGNING_KEY / SELFHELP_SIGNING_KEY_ID secrets, or use channel 'test'."
+          echo "::error::channel '${{ steps.vars.outputs.channel }}' requires the production signing key. Set TPFWB_SIGNING_KEY / TPFWB_SIGNING_KEY_ID secrets, or use channel 'test'."
           exit 1
 
       - name: Assemble + sign + add registry ref
@@ -210,7 +210,7 @@ jobs:
           branch: publish/mobile-preview-${{ steps.vars.outputs.version }}
           title: "Publish mobile-preview ${{ steps.vars.outputs.version }} (${{ steps.vars.outputs.channel }}) [auto]"
           body: |
-            Auto-staged from the `selfhelp-mobile-preview` image release.
+            Auto-staged from the `tpfwb-mobile-preview` image release.
 
             - version: **${{ steps.vars.outputs.version }}** on `${{ steps.vars.outputs.channel }}`
             - descriptor: downloaded from `${{ steps.vars.outputs.repo }}` release `v${{ steps.vars.outputs.version }}`

@@ -3,7 +3,7 @@
 #
 # AUTO core/frontend release candidates.
 #
-# When sh-selfhelp_backend or sh-selfhelp_frontend publishes images for a new
+# When tpfwb-backend or tpfwb-frontend publishes images for a new
 # tag, this workflow resolves a complete, compatible platform release from the
 # already-published counterparts and stages it as a signed, REVIEWED pull
 # request. It automates the matching + assembly + signing — it NEVER makes a
@@ -99,8 +99,8 @@ jobs:
       matrix:
         candidate: ${{ fromJson(needs.plan.outputs.candidates) }}
     env:
-      SELFHELP_SIGNING_KEY: ${{ secrets.SELFHELP_SIGNING_KEY }}
-      SELFHELP_SIGNING_KEY_ID: ${{ secrets.SELFHELP_SIGNING_KEY_ID }}
+      TPFWB_SIGNING_KEY: ${{ secrets.TPFWB_SIGNING_KEY }}
+      TPFWB_SIGNING_KEY_ID: ${{ secrets.TPFWB_SIGNING_KEY_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -121,9 +121,9 @@ jobs:
         run: echo "::notice::${{ matrix.candidate.kind }} ${{ matrix.candidate.version }} is already in the registry or staged for review."
 
       - name: Refuse to dev-sign a non-test release
-        if: steps.resolve.outputs.status == 'ready' && steps.resolve.outputs.publish_channel != 'test' && env.SELFHELP_SIGNING_KEY == ''
+        if: steps.resolve.outputs.status == 'ready' && steps.resolve.outputs.publish_channel != 'test' && env.TPFWB_SIGNING_KEY == ''
         run: |
-          echo "::error::channel '${{ steps.resolve.outputs.publish_channel }}' requires the production signing key. Set SELFHELP_SIGNING_KEY / SELFHELP_SIGNING_KEY_ID secrets."
+          echo "::error::channel '${{ steps.resolve.outputs.publish_channel }}' requires the production signing key. Set TPFWB_SIGNING_KEY / TPFWB_SIGNING_KEY_ID secrets."
           exit 1
 
       - name: Assemble + sign + add registry ref

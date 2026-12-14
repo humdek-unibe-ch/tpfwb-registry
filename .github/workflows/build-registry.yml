@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Build & publish the SelfHelp plugin registry.
+# Build & publish the TPF Workbench plugin registry.
 #
 # Trigger: every push to `main` and every PR against it. The job:
 #   1. Validates `registry.json` against `registry.schema.json`.
@@ -10,7 +10,7 @@
 #   3. On `main` only: publishes the repo contents (sans the
 #      `.github/` and `manifests/.gitkeep` folders) to GitHub Pages.
 #
-# Every SelfHelp host that has `humdek-public` as a plugin source
+# Every TPF Workbench host that has `humdek-public` as a plugin source
 # will pick the changes up on the next `Available` tab open — no
 # action required on the host side.
 
@@ -68,13 +68,13 @@ jobs:
             # against the backend branch matching this build's branch name
             # when it exists, falling back to main. An explicit
             # HOST_SCHEMA_URL repository variable still overrides both. See
-            # sh-selfhelp_backend/docs/developer/branch-merge-order.md.
+            # tpfwb-backend/docs/developer/branch-merge-order.md.
             - name: Verify plugin-manifest.schema.json is in sync with the host
               env:
                   HOST_SCHEMA_URL: ${{ vars.HOST_SCHEMA_URL }}
               run: |
                   set -euo pipefail
-                  RAW_BASE="https://raw.githubusercontent.com/humdek-unibe-ch/sh-selfhelp_backend"
+                  RAW_BASE="https://raw.githubusercontent.com/humdek-unibe-ch/tpfwb-backend"
                   SCHEMA_PATH="docs/plugins/plugin-manifest.schema.json"
                   BRANCH="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
                   if [ -n "${HOST_SCHEMA_URL:-}" ]; then

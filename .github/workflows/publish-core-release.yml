@@ -10,11 +10,11 @@
 # republish GitHub Pages.
 #
 # Prereqs:
-#   - Images already built + pushed by sh-selfhelp_backend `docker-release.yml`
-#     (backend/worker/scheduler) and sh-selfhelp_frontend `frontend-release.yml`
+#   - Images already built + pushed by tpfwb-backend `docker-release.yml`
+#     (backend/worker/scheduler) and tpfwb-frontend `frontend-release.yml`
 #     (frontend). Copy the printed digests into the `digests` input.
-#   - Secrets SELFHELP_SIGNING_KEY (base64 64-byte Ed25519 secret) and
-#     SELFHELP_SIGNING_KEY_ID configured for `stable`/`beta` releases.
+#   - Secrets TPFWB_SIGNING_KEY (base64 64-byte Ed25519 secret) and
+#     TPFWB_SIGNING_KEY_ID configured for `stable`/`beta` releases.
 #
 # See docs/operations/publishing.md ("Publishing a platform release").
 
@@ -39,7 +39,7 @@ on:
         type: choice
         options: [stable, beta, nightly, test]
       seed_from:
-        description: "Optional release file to seed unchanged fields, e.g. releases/core/selfhelp-core-0.1.0.json (REQUIRED for mobile-preview: the descriptor the mobile repo emits, carrying bundledPlugins + mobileRendererVersion)"
+        description: "Optional release file to seed unchanged fields, e.g. releases/core/tpfwb-core-0.1.0.json (REQUIRED for mobile-preview: the descriptor the mobile repo emits, carrying bundledPlugins + mobileRendererVersion)"
         required: false
         type: string
       digests:
@@ -62,8 +62,8 @@ jobs:
     # in step-level `if:` expressions (the old guard read it as empty and
     # always failed non-test runs, even with the secrets configured).
     env:
-      SELFHELP_SIGNING_KEY: ${{ secrets.SELFHELP_SIGNING_KEY }}
-      SELFHELP_SIGNING_KEY_ID: ${{ secrets.SELFHELP_SIGNING_KEY_ID }}
+      TPFWB_SIGNING_KEY: ${{ secrets.TPFWB_SIGNING_KEY }}
+      TPFWB_SIGNING_KEY_ID: ${{ secrets.TPFWB_SIGNING_KEY_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,9 +74,9 @@ jobs:
       - run: npm ci || npm install
 
       - name: Refuse to dev-sign a non-test release
-        if: ${{ inputs.channel != 'test' && env.SELFHELP_SIGNING_KEY == '' }}
+        if: ${{ inputs.channel != 'test' && env.TPFWB_SIGNING_KEY == '' }}
         run: |
-          echo "::error::channel '${{ inputs.channel }}' requires the production signing key. Set SELFHELP_SIGNING_KEY / SELFHELP_SIGNING_KEY_ID secrets, or use channel 'test'."
+          echo "::error::channel '${{ inputs.channel }}' requires the production signing key. Set TPFWB_SIGNING_KEY / TPFWB_SIGNING_KEY_ID secrets, or use channel 'test'."
           exit 1
 
       - name: Assemble + sign + add registry ref
@@ -100,7 +100,7 @@ jobs:
           {
             echo "### Assembled ${{ inputs.kind }} ${{ inputs.version }} (${{ inputs.channel }})"
             echo ""
-            echo "- release: \`releases/${{ inputs.kind }}/selfhelp-${{ inputs.kind }}-${{ inputs.version }}.json\`"
+            echo "- release: \`releases/${{ inputs.kind }}/tpfwb-${{ inputs.kind }}-${{ inputs.version }}.json\`"
             echo "- registry ref added to \`registry.json\`"
             echo "- signature re-verified by \`validate:unified\`"
             echo ""
