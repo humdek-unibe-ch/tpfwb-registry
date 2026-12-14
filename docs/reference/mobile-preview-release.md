@@ -1,12 +1,12 @@
-# Mobile-preview release kind (`selfhelp-mobile-preview`)
+# Mobile-preview release kind (`tpfwb-mobile-preview`)
 
-Audience: Registry maintainers and SelfHelp Manager developers.
+Audience: Registry maintainers and TPF Workbench Manager developers.
 Status: active.
-Applies to: `sh2-plugin-registry`, `sh-selfhelp_mobile`, `sh-manager`.
-Last verified: 2026-12-04.
-Source of truth: `mobile-preview-release.schema.json`, `registry.schema.json`, `scripts/assemble-release.mjs` (`buildMobilePreview`), `scripts/publish-release.mjs`, `.github/workflows/auto-mobile-preview-release.yml`, and `sh-selfhelp_mobile/.github/workflows/web-preview-release.yml`.
+Applies to: `tpfwb-registry`, `tpfwb-mobile`, `tpfwb-manager`.
+Last verified: 2026-12-12.
+Source of truth: `mobile-preview-release.schema.json`, `registry.schema.json`, `scripts/assemble-release.mjs` (`buildMobilePreview`), `scripts/publish-release.mjs`, `.github/workflows/auto-mobile-preview-release.yml`, and `tpfwb-mobile/.github/workflows/web-preview-release.yml`.
 
-The `selfhelp-mobile-preview` image is the Expo **web export** of the SelfHelp
+The `tpfwb-mobile-preview` image is the Expo **web export** of the TPF Workbench
 mobile app, served behind the CMS (under `/mobile-preview`, talking to the
 private backend through a same-origin proxy) so an admin can preview the **mobile
 rendering** of a page in-browser with live device frames. It is published like
@@ -14,7 +14,7 @@ the other Docker artifacts: a digest-pinned image plus a signed release document
 referenced from `registry.json`.
 
 This is **not** the EAS app binary. The actual installable mobile app is the
-design-only `selfhelp-mobile-release` kind (EAS build + OTA, per-instance bundle);
+design-only `tpfwb-mobile-release` kind (EAS build + OTA, per-instance bundle);
 see [mobile-release.md](mobile-release.md). The two never share a release document.
 
 ## Release document fields
@@ -24,12 +24,12 @@ plus two mobile-specific fields (schema: `mobile-preview-release.schema.json`):
 
 | Field | Description |
 | --- | --- |
-| `kind` | Always `selfhelp-mobile-preview-release`. |
-| `id`, `version`, `channel` | Match the ref in `registry.json` `mobilePreview[]`. `id` is `selfhelp-mobile-preview-<version>`. |
-| `image`, `digest` | The `ghcr.io/<owner>/selfhelp-mobile-preview:<version>` image and its `sha256:` digest the manager pins. |
+| `kind` | Always `tpfwb-mobile-preview-release`. |
+| `id`, `version`, `channel` | Match the ref in `registry.json` `mobilePreview[]`. `id` is `tpfwb-mobile-preview-<version>`. |
+| `image`, `digest` | The `ghcr.io/<owner>/tpfwb-mobile-preview:<version>` image and its `sha256:` digest the manager pins. |
 | `builtFrom` | Build provenance such as `{sharedPackageVersion, expoSdk, reactNative}`. |
 | `backendCompatibility` | `{requiredCoreRange, requiredApiVersion}` — the backend (`core`) range + API version the image needs (it calls the private `/cms-api` through its proxy). |
-| `mobileRendererVersion` | The mobile renderer contract the image is built against, mirroring `@selfhelp/shared` `MOBILE_RENDERER_VERSION`. Plugin `compatibility.mobile` ranges gate against this. |
+| `mobileRendererVersion` | The mobile renderer contract the image is built against, mirroring `@tpfwb/shared` `MOBILE_RENDERER_VERSION`. Plugin `compatibility.mobile` ranges gate against this. |
 | `reactNativeVersion` | Required. React Native version in the preview image. Plugin `compatibility.reactNative` ranges gate against this. Must be a top-level field on the descriptor; `builtFrom.reactNative` alone is refused. |
 | `expoSdkVersion` | Required. Expo SDK version in the preview image. Plugin `compatibility.expoSdk` ranges gate against this. Must be a top-level field on the descriptor; `builtFrom.expoSdk` alone is refused. |
 | `bundledPlugins[]` | The curated official-plugin packages baked into the image: `{id, version, mobilePackage, mobilePackageVersion}`. Every other plugin falls back to the in-preview "open on web" deep link. |
@@ -45,10 +45,10 @@ plus two mobile-specific fields (schema: `mobile-preview-release.schema.json`):
   "schemaVersion": "1.1",
   "mobilePreview": [
     {
-      "id": "selfhelp-mobile-preview-0.2.0",
+      "id": "tpfwb-mobile-preview-0.2.0",
       "version": "0.2.0",
       "channel": "stable",
-      "releaseUrl": "releases/mobile-preview/selfhelp-mobile-preview-0.2.0.json"
+      "releaseUrl": "releases/mobile-preview/tpfwb-mobile-preview-0.2.0.json"
     }
   ]
 }
@@ -66,7 +66,7 @@ the renderer contract — those are image-built facts):
 
 ```mermaid
 flowchart LR
-  tag["sh-selfhelp_mobile tag push (v*)"] --> img["web-preview-release.yml:\nbuild + push selfhelp-mobile-preview,\nSBOM + Trivy, emit mobile-preview-release.json"]
+  tag["tpfwb-mobile tag push (v*)"] --> img["web-preview-release.yml:\nbuild + push tpfwb-mobile-preview,\nSBOM + Trivy, emit mobile-preview-release.json"]
   img --> disp["repository_dispatch\nmobile-preview-image-published"]
   disp --> auto["auto-mobile-preview-release.yml:\ndownload descriptor -> publish-release.mjs\n(assemble seed -> prod-sign -> add ref -> validate)"]
   auto --> pr["reviewed PR (no auto-merge)"]

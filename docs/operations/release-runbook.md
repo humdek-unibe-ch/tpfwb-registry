@@ -7,8 +7,8 @@ SPDX-License-Identifier: MPL-2.0
 
 Audience: Release engineers and maintainers, including first-time publishers.
 Status: active.
-Applies to: `sh2-plugin-registry`, `sh-selfhelp_backend`, `sh-selfhelp_frontend`, and every plugin repo (for example `sh2-shp-survey-js`).
-Last verified: 2026-06-17.
+Applies to: `tpfwb-registry`, `tpfwb-backend`, `tpfwb-frontend`, and every plugin repo (for example `tpfwb-pl-survey_js`).
+Last verified: 2026-12-12.
 Source of truth: `.github/workflows/auto-core-release.yml`, `.github/workflows/publish-core-release.yml`, `.github/workflows/build-registry.yml`, `scripts/resolve-core-candidate.mjs`, `scripts/publish-release.mjs`, `scripts/sign-release.mjs`, `keys/trusted-keys.json`, backend `.github/workflows/docker-release.yml`, frontend `.github/workflows/frontend-release.yml`, and the plugin `publish-to-registry.yml` workflows.
 
 This is the "do this, then this" guide. It answers four questions:
@@ -30,9 +30,9 @@ Pages site:
 
 | What changed? | Where you act | What happens automatically | What you still do by hand |
 | --- | --- | --- | --- |
-| Backend code (Symfony) | Tag `v<version>` in `sh-selfhelp_backend` | `docker-release.yml` builds + pushes 3 images (`selfhelp-backend`, `selfhelp-worker`, `selfhelp-scheduler`) to GHCR, prints their digests, and triggers `auto-core-release` here, which stages a signed **core** release PR when the compatibility check passes | Review + merge the staged PR (step 5); fall back to the manual `publish-core-release` workflow when auto-resolve declines |
-| Frontend code (Next.js) | Tag `v<version>` in `sh-selfhelp_frontend` | `frontend-release.yml` builds + pushes `selfhelp-frontend` to GHCR, prints its digest, and triggers `auto-core-release` here, which stages a signed **frontend** release PR when the compatibility check passes | Review + merge the staged PR (step 5); manual workflow as fallback |
-| A plugin (for example SurveyJS) | Tag `v<version>` in the plugin repo | `publish-to-registry.yml` builds the signed `.shplugin`, pushes manifest + artifact + signed release doc into this repo, creates the GitHub Release, and Pages republishes | Nothing. Hosts see the new version in **Admin -> Plugins -> Available** |
+| Backend code (Symfony) | Tag `v<version>` in `tpfwb-backend` | `docker-release.yml` builds + pushes 3 images (`tpfwb-backend`, `tpfwb-worker`, `tpfwb-scheduler`) to GHCR, prints their digests, and triggers `auto-core-release` here, which stages a signed **core** release PR when the compatibility check passes | Review + merge the staged PR (step 5); fall back to the manual `publish-core-release` workflow when auto-resolve declines |
+| Frontend code (Next.js) | Tag `v<version>` in `tpfwb-frontend` | `frontend-release.yml` builds + pushes `tpfwb-frontend` to GHCR, prints its digest, and triggers `auto-core-release` here, which stages a signed **frontend** release PR when the compatibility check passes | Review + merge the staged PR (step 5); manual workflow as fallback |
+| A plugin (for example SurveyJS) | Tag `v<version>` in the plugin repo | `publish-to-registry.yml` builds the signed `.tpfwbplugin`, pushes manifest + artifact + signed release doc into this repo, creates the GitHub Release, and Pages republishes | Nothing. Hosts see the new version in **Admin -> Plugins -> Available** |
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
   auto --> pr["reviewed PR"] --> merge["human merge to main"]
   merge --> pages["build-registry republishes Pages"]
   pt["plugin tag v*"] --> pp["plugin workflow pushes signed release to this repo"] --> pages
-  pages --> mgr["sh-manager installs core/frontend"]
+  pages --> mgr["tpfwb-manager installs core/frontend"]
   pages --> host["hosts list plugin in Available tab"]
 ```
 
@@ -72,46 +72,46 @@ jump to [section 3](#3-release-order-cheat-sheet).
 
 ### 2.1 The one Ed25519 signing keypair
 
-One keypair signs **everything**: `.shplugin` archives, plugin release
+One keypair signs **everything**: `.tpfwbplugin` archives, plugin release
 documents, and core/frontend/scheduler/worker release documents.
 
 Generate it once (prints `publicKey` + `privateKey`, both base64):
 
 ```bash
-cd sh2-plugin-registry   # local clone of this repo (folder name may differ)
+cd tpfwb-registry   # local clone of this repo (folder name may differ)
 npm install
 npm run keygen
 ```
 
 > **Already have a keypair?** If you generated one earlier for plugin
-> publishing (for example for `sh2-shp-survey-js`), **reuse it — it is the
+> publishing (for example for `tpfwb-pl-survey_js`), **reuse it — it is the
 > same kind of key.** Do not generate a second keypair unless you are
-> deliberately rotating. The standard SelfHelp key uses keyId `prod`, and its
+> deliberately rotating. The standard TPF Workbench key uses keyId `prod`, and its
 > public half is already the default in the backend's
-> `SELFHELP_PLUGIN_TRUSTED_KEYS` env and in this repo's
+> `TPFWB_PLUGIN_TRUSTED_KEYS` env and in this repo's
 > `keys/trusted-keys.json`.
 
 The two halves go to different places:
 
 | Half | Secret? | Goes to |
 | --- | --- | --- |
-| `privateKey` | YES — never commit, never log | GitHub Actions secret `SELFHELP_SIGNING_KEY` in **this repo** and in **every plugin repo** |
-| keyId (for example `prod`) | No, but paired with the private key | GitHub Actions secret `SELFHELP_SIGNING_KEY_ID` next to the private key |
-| `publicKey` | No | 1. `keys/trusted-keys.json` in this repo (entry with the same keyId, `status: "active"`); 2. every host's `SELFHELP_PLUGIN_TRUSTED_KEYS=<keyId>=<base64-public>` env; 3. the manager's trusted-keys file |
+| `privateKey` | YES — never commit, never log | GitHub Actions secret `TPFWB_SIGNING_KEY` in **this repo** and in **every plugin repo** |
+| keyId (for example `prod`) | No, but paired with the private key | GitHub Actions secret `TPFWB_SIGNING_KEY_ID` next to the private key |
+| `publicKey` | No | 1. `keys/trusted-keys.json` in this repo (entry with the same keyId, `status: "active"`); 2. every host's `TPFWB_PLUGIN_TRUSTED_KEYS=<keyId>=<base64-public>` env; 3. the manager's trusted-keys file |
 
 ### 2.2 Secrets checklist per repository
 
 | Repository | Secret | Required for | Notes |
 | --- | --- | --- | --- |
-| `sh2-plugin-registry` | `SELFHELP_SIGNING_KEY` | Signing core/frontend/scheduler/worker releases | Without it, `publish-core-release` **fails on purpose** for every channel except `test` |
-| `sh2-plugin-registry` | `SELFHELP_SIGNING_KEY_ID` | Same | Must match a `keyId` in `keys/trusted-keys.json`, otherwise `validate:unified` rejects the signature |
-| every plugin repo | `SELFHELP_SIGNING_KEY` + `SELFHELP_SIGNING_KEY_ID` | Signing the `.shplugin` + the plugin release doc | **If missing, the workflow silently falls back to the public dev key** — the release works but is not production-trusted |
-| every plugin repo | `REGISTRY_PUSH_TOKEN` | Letting the plugin workflow push into this repo | Fine-grained PAT, *Contents: Read and write*, scoped to `humdek-unibe-ch/sh2-plugin-registry` only. Without it the plugin still builds + attaches the GitHub Release, but the registry is NOT updated |
-| `sh-selfhelp_backend`, `sh-selfhelp_frontend` | `COSIGN_PRIVATE_KEY` + `COSIGN_PASSWORD` | Optional cosign image signing | If absent, the backend signs keyless via GitHub OIDC and the frontend skips signing |
-| `sh-selfhelp_backend`, `sh-selfhelp_frontend` | `REGISTRY_DISPATCH_TOKEN` | Optional: instant `auto-core-release` trigger after an image release | Fine-grained PAT, *Contents: Read and write* on `humdek-unibe-ch/sh2-plugin-registry` (repository_dispatch needs write). Without it the daily reconcile cron or a manual `auto-core-release` dispatch picks the version up instead |
+| `tpfwb-registry` | `TPFWB_SIGNING_KEY` | Signing core/frontend/scheduler/worker releases | Without it, `publish-core-release` **fails on purpose** for every channel except `test` |
+| `tpfwb-registry` | `TPFWB_SIGNING_KEY_ID` | Same | Must match a `keyId` in `keys/trusted-keys.json`, otherwise `validate:unified` rejects the signature |
+| every plugin repo | `TPFWB_SIGNING_KEY` + `TPFWB_SIGNING_KEY_ID` | Signing the `.tpfwbplugin` + the plugin release doc | **If missing, the workflow silently falls back to the public dev key** — the release works but is not production-trusted |
+| every plugin repo | `REGISTRY_PUSH_TOKEN` | Letting the plugin workflow push into this repo | Fine-grained PAT, *Contents: Read and write*, scoped to `humdek-unibe-ch/tpfwb-registry` only. Without it the plugin still builds + attaches the GitHub Release, but the registry is NOT updated |
+| `tpfwb-backend`, `tpfwb-frontend` | `COSIGN_PRIVATE_KEY` + `COSIGN_PASSWORD` | Optional cosign image signing | If absent, the backend signs keyless via GitHub OIDC and the frontend skips signing |
+| `tpfwb-backend`, `tpfwb-frontend` | `REGISTRY_DISPATCH_TOKEN` | Optional: instant `auto-core-release` trigger after an image release | Fine-grained PAT, *Contents: Read and write* on `humdek-unibe-ch/tpfwb-registry` (repository_dispatch needs write). Without it the daily reconcile cron or a manual `auto-core-release` dispatch picks the version up instead |
 
 Step-by-step screenshots for the plugin secrets are in the SurveyJS repo:
-[`docs/operations/secrets-setup.md`](https://github.com/humdek-unibe-ch/sh2-shp-survey-js/blob/main/docs/operations/secrets-setup.md).
+[`docs/operations/secrets-setup.md`](https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js/blob/main/docs/operations/secrets-setup.md).
 
 ### 2.3 Repository settings (GitHub UI, once)
 
@@ -128,7 +128,7 @@ with. It currently contains:
 
 - `prod` — the production publishing key. Its public half ships as the
   default trusted key on every host (backend `.env.default`
-  `SELFHELP_PLUGIN_TRUSTED_KEYS`).
+  `TPFWB_PLUGIN_TRUSTED_KEYS`).
 
 To rotate keys later: generate a new pair, ADD its public key here (keep the
 old one active), switch the CI secrets, wait until everything you care about
@@ -141,7 +141,7 @@ For a coordinated "everything changed" wave:
 1. **Merge code to `main` in every repo first** — in the documented merge
    order (backend -> shared + registry -> frontend + mobile -> manager ->
    plugins). See backend
-   [`docs/developer/branch-merge-order.md`](https://github.com/humdek-unibe-ch/sh-selfhelp_backend/blob/main/docs/developer/branch-merge-order.md).
+   [`docs/developer/branch-merge-order.md`](https://github.com/humdek-unibe-ch/tpfwb-backend/blob/main/docs/developer/branch-merge-order.md).
 2. **Tag the backend** -> wait for green -> `auto-core-release` stages the
    signed core PR (instant with `REGISTRY_DISPATCH_TOKEN`, else daily cron or
    manual dispatch).
@@ -166,7 +166,7 @@ kinds only when you intentionally pin one of them to a different version.
 When: backend code changed and you want a new installable core version.
 
 ```bash
-cd sh-selfhelp_backend
+cd tpfwb-backend
 # 1. Make sure main is green and CHANGELOG.md covers the version.
 git checkout main && git pull
 # 2. Tag and push. The tag IS the image version (v0.2.0 -> images :0.2.0).
@@ -175,7 +175,7 @@ git push origin v0.2.0
 ```
 
 What runs: `docker-release.yml` — license gate, then builds + pushes
-`selfhelp-backend`, `selfhelp-worker`, `selfhelp-scheduler` to
+`tpfwb-backend`, `tpfwb-worker`, `tpfwb-scheduler` to
 `ghcr.io/humdek-unibe-ch/...`, generates SBOMs, runs the Trivy scan, signs the
 digests.
 
@@ -188,7 +188,7 @@ are what make a release reproducible.
 When: frontend code changed.
 
 ```bash
-cd sh-selfhelp_frontend
+cd tpfwb-frontend
 git checkout main && git pull
 # 1. The workflow HARD-FAILS if the tag does not match package.json version.
 npm version 0.2.0 --no-git-tag-version   # or edit package.json manually
@@ -200,11 +200,11 @@ git push origin v0.2.0
 ```
 
 What runs: `frontend-release.yml` — builds + pushes
-`ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.2.0`, SBOM, Trivy scan, and
+`ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.2.0`, SBOM, Trivy scan, and
 attaches an unsigned `frontend-release.json` descriptor to the GitHub Release.
 
 **Collect:** the image `digest: sha256:...` from the run output (or run
-`docker buildx imagetools inspect ghcr.io/humdek-unibe-ch/selfhelp-frontend:0.2.0`).
+`docker buildx imagetools inspect ghcr.io/humdek-unibe-ch/tpfwb-frontend:0.2.0`).
 
 ### Step 3 — publish the core release (in this repo)
 
@@ -217,7 +217,7 @@ on the daily reconcile or a manual **Actions -> auto-core-release -> Run
 workflow** with `kind=core`, `version=<version>`). If the auto PR appeared,
 jump to step 5. Run the manual flow below only when the resolver declined.
 
-GitHub -> `sh2-plugin-registry` -> **Actions -> publish-core-release -> Run
+GitHub -> `tpfwb-registry` -> **Actions -> publish-core-release -> Run
 workflow**, fill in:
 
 | Input | Example | Notes |
@@ -225,11 +225,11 @@ workflow**, fill in:
 | `kind` | `core` | |
 | `version` | `0.2.0` | Same version you tagged the backend with |
 | `channel` | `stable` | `stable` REQUIRES the production signing secrets; use `test` only for rehearsal |
-| `seed_from` | `releases/core/selfhelp-core-0.1.0.json` | Recommended: copies runtime/database fields you do not want to retype |
+| `seed_from` | `releases/core/tpfwb-core-0.1.0.json` | Recommended: copies runtime/database fields you do not want to retype |
 | `digests` | `{"backend":"sha256:...","worker":"sha256:...","scheduler":"sha256:..."}` | The three digests from step 1 |
 | `metadata` | `{"minUpgradeFrom":"0.1.0","migrationRange":"Version20260501000000..Version20260605081254"}` | Optional; anything not given comes from `seed_from` |
 
-The workflow assembles `releases/core/selfhelp-core-0.2.0.json`, signs it with
+The workflow assembles `releases/core/tpfwb-core-0.2.0.json`, signs it with
 the production key, adds the ref to `registry.json`, re-validates everything,
 and opens a PR on branch `publish/core-0.2.0`. **It never publishes by
 itself.**
@@ -238,7 +238,7 @@ itself.**
 
 **Normally automatic** — same auto flow as step 3 (`kind=frontend`); the
 resolver reads `supports.core` from the frontend's `release-manifest.json` and
-the built `@selfhelp/shared` version from its `package-lock.json` at the tag.
+the built `@tpfwb/shared` version from its `package-lock.json` at the tag.
 If the auto PR appeared, jump to step 5. Manual fallback:
 
 Same as step 3 with:
@@ -246,7 +246,7 @@ Same as step 3 with:
 - `kind` = `frontend`, `version` = `0.2.0`
 - `digests` = `{"image":"sha256:..."}` (from step 2)
 - `metadata` = `{"requiredCoreRange":">=0.2.0 <0.3.0","requiredApiVersion":"0.1.0","sharedPackageVersion":"1.5.0"}`
-  — which core versions this frontend works with, plus the `@selfhelp/shared`
+  — which core versions this frontend works with, plus the `@tpfwb/shared`
   version the image was built with (read it from the frontend repo's
   `package.json`; without it the seeded value from `seed_from` is carried
   forward and can be stale)
@@ -265,9 +265,9 @@ again and republishes GitHub Pages.
 
 ### Step 6 — verify
 
-- <https://humdek-unibe-ch.github.io/sh2-plugin-registry/registry.json> lists
+- <https://humdek-unibe-ch.github.io/tpfwb-registry/registry.json> lists
   the new version under `core[]` / `frontend[]`.
-- The manager (`sh-manager`) sees the release on its next registry refresh and
+- The manager (`tpfwb-manager`) sees the release on its next registry refresh and
   can install/update instances to it.
 
 ## 5. Step-by-step: plugin release (example: SurveyJS)
@@ -276,7 +276,7 @@ When: any plugin change you want hosts to see. Everything after the tag is
 automatic.
 
 ```bash
-cd sh2-shp-survey-js
+cd tpfwb-pl-survey_js
 # 1. Bump the version in plugin.json (and keep CHANGELOG.md in sync —
 #    the GitHub Release body is extracted from the matching section).
 #    Version semantics: patch = code only, minor = has a DB migration,
@@ -291,12 +291,12 @@ git push origin v0.3.0
 What runs (`publish-to-registry.yml` in the plugin repo):
 
 1. Validates `plugin.json` against the canonical manifest schema.
-2. Builds the frontend runtime + the signed `.shplugin` archives.
+2. Builds the frontend runtime + the signed `.tpfwbplugin` archives.
 3. Pushes into this registry repo: `manifests/<id>-0.3.0.json`,
-   `artifacts/<id>-0.3.0.shplugin`, signed
+   `artifacts/<id>-0.3.0.tpfwbplugin`, signed
    `releases/plugins/<id>-0.3.0.json`, and the new ref in `registry.json`
    (older versions stay listed — hosts pick the newest compatible one).
-4. Creates the GitHub Release with the standalone `.shplugin` attached (for
+4. Creates the GitHub Release with the standalone `.tpfwbplugin` attached (for
    offline drag-and-drop installs).
 5. This repo's `build-registry.yml` validates and republishes Pages.
 
@@ -324,15 +324,15 @@ change.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `publish-core-release` fails at "Refuse to dev-sign a non-test release" | `SELFHELP_SIGNING_KEY` / `..._KEY_ID` secrets are not set in this repo | Add the secrets (section 2.2), or use `channel: test` for a rehearsal |
+| `publish-core-release` fails at "Refuse to dev-sign a non-test release" | `TPFWB_SIGNING_KEY` / `..._KEY_ID` secrets are not set in this repo | Add the secrets (section 2.2), or use `channel: test` for a rehearsal |
 | `publish-core-release` failed at the same step BEFORE 2026-06-10 even with secrets set | Workflow bug: the guard read the `secrets` context inside a step `if:`, where it is always empty | Fixed in the workflow (secrets are now job-scoped env). Re-run on the current `main` |
 | `publish-core-release` fails at "Open reviewed pull request" with "GitHub Actions is not permitted to create ... pull requests" | Repo setting is off — or the **organization** setting overrides it (the repo toggle then 409s) | Settings -> Actions -> General -> enable "Allow GitHub Actions to create and approve pull requests" (repo AND org level; org admins only). Fallback: the signed `publish/<kind>-<version>` branch was already pushed before the failure, so simply open the PR from that branch by hand — the release content is complete and signature-verified |
 | `validate:unified` fails with `no active trusted key for keyId "..."` | The keyId in the secrets has no matching public key in `keys/trusted-keys.json` | Add the public key with that keyId (PR), then re-run |
 | `validate:unified` fails with `signature verification failed` | Private key in the secret does not match the public key in `keys/trusted-keys.json` for that keyId | Fix the secret (or the trusted-keys entry) so the pair matches |
-| Plugin workflow warns `REGISTRY_PUSH_TOKEN secret is not set` | Token missing in the plugin repo | The `.shplugin` + GitHub Release still happen; add the PAT to also update the registry, then re-run the workflow |
-| Plugin published but signed with `keyId: selfhelp-dev-fixture` (or `dev`) | Plugin repo signing secrets missing, so CI fell back to the dev key | Add `SELFHELP_SIGNING_KEY` + `..._KEY_ID` to the plugin repo, bump the version, re-tag |
+| Plugin workflow warns `REGISTRY_PUSH_TOKEN secret is not set` | Token missing in the plugin repo | The `.tpfwbplugin` + GitHub Release still happen; add the PAT to also update the registry, then re-run the workflow |
+| Plugin published but signed with `keyId: tpfwb-dev-fixture` (or `dev`) | Plugin repo signing secrets missing, so CI fell back to the dev key | Add `TPFWB_SIGNING_KEY` + `..._KEY_ID` to the plugin repo, bump the version, re-tag |
 | Frontend release fails at "Resolve version" | Tag does not match `package.json` version | Bump `package.json`, push, re-tag |
-| Host says `signature key not trusted (keyId=...)` on plugin install | Host env lacks the public key | Add `SELFHELP_PLUGIN_TRUSTED_KEYS=<keyId>=<base64-public>` on the host and restart PHP |
+| Host says `signature key not trusted (keyId=...)` on plugin install | Host env lacks the public key | Add `TPFWB_PLUGIN_TRUSTED_KEYS=<keyId>=<base64-public>` on the host and restart PHP |
 | Pages site never updates after merge | GitHub Pages not enabled with the Actions source | Settings -> Pages -> Source = GitHub Actions |
 | Trivy scan step fails to resolve the action | A pre-`0.35.0` `trivy-action` tag (those tags were removed after the March 2026 supply-chain incident) | Pin `aquasecurity/trivy-action` to the `0.35.0` commit SHA (already done in backend/frontend release workflows) |
 | `auto-core-release` resolves `incompatible` or `missing-component` | Neither the latest published counterpart NOR any counterpart git tag satisfies the new component's `release-manifest.json` ranges. In a coordinated wave this usually just means the other side has not been tagged yet | Tag the counterpart too (either order — the resolver pairs a new core/frontend against the other's newest compatible TAG, so coordinated waves no longer deadlock). If the ranges themselves are wrong, fix them in the component repo and re-tag. Manual `publish-core-release` stays the override for `scheduler`/`worker` or one-off pins |
@@ -344,6 +344,6 @@ change.
 - [publishing.md](publishing.md) — full publishing reference (plugin entries, platform releases, advisories, trusted keys).
 - [signing.md](signing.md) — the Ed25519 trust model, key generation, rotation.
 - [reference/registry-layout.md](../reference/registry-layout.md) — what every file in this repo is.
-- Backend [`docs/operations/docker-release-pipeline.md`](https://github.com/humdek-unibe-ch/sh-selfhelp_backend/blob/main/docs/operations/docker-release-pipeline.md) — how the three backend images are built.
-- SurveyJS [`docs/operations/secrets-setup.md`](https://github.com/humdek-unibe-ch/sh2-shp-survey-js/blob/main/docs/operations/secrets-setup.md) — plugin secrets with screenshots-level detail.
-- Manager [`docs/release-publishing.md`](https://github.com/humdek-unibe-ch/sh-manager/blob/main/docs/release-publishing.md) — how the manager consumes these releases; rehearsal runbook on the `test` channel.
+- Backend [`docs/operations/docker-release-pipeline.md`](https://github.com/humdek-unibe-ch/tpfwb-backend/blob/main/docs/operations/docker-release-pipeline.md) — how the three backend images are built.
+- SurveyJS [`docs/operations/secrets-setup.md`](https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js/blob/main/docs/operations/secrets-setup.md) — plugin secrets with screenshots-level detail.
+- Manager [`docs/release-publishing.md`](https://github.com/humdek-unibe-ch/tpfwb-manager/blob/main/docs/release-publishing.md) — how the manager consumes these releases; rehearsal runbook on the `test` channel.

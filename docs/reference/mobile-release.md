@@ -1,18 +1,18 @@
 # Mobile release channel and distribution (design)
 
-Audience: Registry maintainers and SelfHelp Manager developers.
+Audience: Registry maintainers and TPF Workbench Manager developers.
 Status: design / not yet wired into the pipeline.
-Applies to: `sh2-registry`, `sh-manager`, `sh-selfhelp_mobile`, `sh-selfhelp_mobile_pro_ui`.
-Last verified: 2026-06-18.
-Source of truth: `sh-selfhelp_mobile/docs/developer/mobile-ui-tiers-and-distribution.md` (code-level), `sh-manager/docs/release-publishing.md` (manager-side).
+Applies to: `tpfwb-registry`, `tpfwb-manager`, `tpfwb-mobile`, `tpfwb-mobile_pro_ui`.
+Last verified: 2026-12-12.
+Source of truth: `tpfwb-mobile/docs/developer/mobile-ui-tiers-and-distribution.md` (code-level), `tpfwb-manager/docs/release-publishing.md` (manager-side).
 
-This document records how SelfHelp **mobile** distribution is intended to work so
+This document records how TPF Workbench **mobile** distribution is intended to work so
 a future registry/manager feature can target it. None of it is implemented in the
-registry pipeline yet (no `selfhelp-mobile-release` kind exists in
+registry pipeline yet (no `tpfwb-mobile-release` kind exists in
 `registry.schema.json` / `scripts/assemble-release.mjs`); do not add one until a
 real channel is needed.
 
-> Not to be confused with the **`selfhelp-mobile-preview`** kind, which **is**
+> Not to be confused with the **`tpfwb-mobile-preview`** kind, which **is**
 > live in the pipeline. That is the Expo **web export** image served behind the
 > CMS for in-browser mobile preview — a Docker image pinned by digest, not the
 > EAS app binary described here. See
@@ -30,18 +30,18 @@ Two tiers exist (see the mobile repo's `mobile-ui-tiers-and-distribution.md`):
 
 - **OSS** (default): in-repo adapters on open `heroui-native`; shipped via Expo
   EAS build + `eas update` (store + OTA).
-- **Pro**: the private `@selfhelp/mobile-pro-ui` package, aliased in at build time
-  (`SELFHELP_MOBILE_UI_TIER=pro`).
+- **Pro**: the private `@tpfwb/mobile_pro_ui` package, aliased in at build time
+  (`TPFWB_MOBILE_UI_TIER=pro`).
 
 ## Private Pro UI distribution chain (out of this public registry)
 
 The Pro tier is private and **never** appears in this public registry:
 
 ```text
-private GitHub repo (sh-selfhelp_mobile_pro_ui)
+private GitHub repo (tpfwb-mobile_pro_ui)
   -> private CI            (HeroUI Pro license token injected ONLY here)
   -> private Docker image  (per EAS profile; immutable sha256 digest)
-  -> sh-manager pulls      (BY DIGEST, using a Docker/registry pull credential)
+  -> tpfwb-manager pulls      (BY DIGEST, using a Docker/registry pull credential)
 ```
 
 Credential boundary:
@@ -50,7 +50,7 @@ Credential boundary:
   repo, or any committed file/doc.
 - The manager holds **only** a private Docker/registry pull credential and pulls
   the image **by digest** — it does not build the Pro UI and never sees the token.
-- **No npm publishing**: `@selfhelp/mobile-pro-ui` is build-time-aliased, consumed
+- **No npm publishing**: `@tpfwb/mobile_pro_ui` is build-time-aliased, consumed
   only inside the private CI build.
 
 ## Proposed public OSS mobile-release shape (mirrors `frontend`)
@@ -62,8 +62,8 @@ validate/assemble pipeline until used):
 
 ```jsonc
 {
-  "kind": "selfhelp-mobile-release",
-  "id": "selfhelp-mobile",
+  "kind": "tpfwb-mobile-release",
+  "id": "tpfwb-mobile",
   "version": "1.4.0",
   "channel": "stable",            // stable | beta | nightly | test
   "runtime": "expo",              // distinguishes EAS/OTA from Docker images

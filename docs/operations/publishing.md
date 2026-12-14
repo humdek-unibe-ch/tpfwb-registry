@@ -2,15 +2,23 @@
 
 Audience: Plugin authors, platform release engineers, and registry maintainers.
 Status: active.
-Applies to: `sh2-plugin-registry`.
-Last verified: 2026-06-23.
+Applies to: `tpfwb-registry`.
+Last verified: 2026-12-12.
 Source of truth: `scripts/build-plugin-release.mjs`, `scripts/sign.mjs`, `scripts/sign-release.mjs`, `scripts/assemble-release.mjs`, `scripts/publish-release.mjs`, `scripts/add-release-ref.mjs`, `scripts/validate-unified.mjs`, `.github/workflows/build-registry.yml`, `.github/workflows/publish-core-release.yml`, `.github/workflows/auto-core-release.yml`, and `.github/workflows/auto-mobile-preview-release.yml`.
 
 > Just want the ordered, copy-paste release steps? Read the
 > [release runbook](release-runbook.md) first — this page is the full
 > reference behind it.
 
-This is the **one official SelfHelp registry**. It publishes two kinds of signed
+At the TPF Workbench rebrand the registry **starts empty**: every
+`core` / `frontend` / `scheduler` / `worker` / `plugins` / `mobilePreview`
+array in `registry.json` is `[]`, `advisories.json` has an empty `advisories`
+list, and there are no release documents, manifests or artifacts checked in.
+The first signed releases under the new names are published after the runbook
+(follow-up task). Until then this catalogue validates and deploys with empty
+lists (`requiresManager` `>=0.1.0`).
+
+This is the **one official TPF Workbench registry**. It publishes two kinds of signed
 content from the same `registry.json`, and **both** are now the SAME release-ref
 contract — `registry.json` holds an index of release refs (`{id, version,
 channel, releaseUrl}`) that point at standalone signed release documents:
@@ -18,13 +26,13 @@ channel, releaseUrl}`) that point at standalone signed release documents:
 - **Plugins** — multi-version: a plugin appears as **one ref per published
   version** under `plugins[]`, each pointing at a signed
   `releases/plugins/<id>-<version>.json` (schema: `plugin-release.schema.json`),
-  with the `.shplugin` install artifact + canonical `plugin.json` alongside (see
+  with the `.tpfwbplugin` install artifact + canonical `plugin.json` alongside (see
   [Adding or updating a plugin](#adding-or-updating-a-plugin)).
 - **Platform releases** — signed **core**, **frontend**, **scheduler**,
-  **worker**, and **mobile-preview** release metadata consumed by the SelfHelp
-  Manager (`sh-manager`) (see
+  **worker**, and **mobile-preview** release metadata consumed by the TPF Workbench
+  Manager (`tpfwb-manager`) (see
   [Publishing a platform release](#publishing-a-platform-release)). The
-  `selfhelp-mobile-preview` image (the Expo web export served behind the CMS for
+  `tpfwb-mobile-preview` image (the Expo web export served behind the CMS for
   in-browser mobile preview) is published with the same chain; its extra fields
   and auto-staging are documented in
   [reference/mobile-preview-release.md](../reference/mobile-preview-release.md).
@@ -36,16 +44,16 @@ the full field reference live in
 
 ## Adding or updating a plugin
 
-A plugin author runs the `scripts/publish-to-registry.mjs` script shipped with the plugin (for example the SurveyJS plugin's `scripts/publish-to-registry.mjs` at <https://github.com/humdek-unibe-ch/sh2-shp-survey-js>). That script:
+A plugin author runs the `scripts/publish-to-registry.mjs` script shipped with the plugin (for example the SurveyJS plugin's `scripts/publish-to-registry.mjs` at <https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js>). That script:
 
-1. Builds the plugin's `.shplugin` archive locally (`scripts/build-shplugin.mjs`).
-2. Computes the SHA-256 of the `.shplugin` (the install artifact the backend downloads + checksum-verifies).
-3. Calls this repo's `scripts/build-plugin-release.mjs`, which maps the manifest onto the release axes (`compatibility.selfhelp` → `compatibility.core`, `pluginApiVersion` → `compatibility.pluginApi`, `security.trustLevel` → `official`), pins the archive sha256, and emits an **unsigned** plugin-release document (validated against `plugin-release.schema.json`).
-4. Ed25519-signs that document in place with `scripts/sign-release.mjs` (production key from `SELFHELP_SIGNING_KEY`/`…_KEY_ID`, else the deterministic dev key) → `releases/plugins/<plugin-id>-<version>.json`.
-5. Copies `plugin.json` to `manifests/<plugin-id>-<version>.json`, copies the `.shplugin` to `artifacts/<plugin-id>-<version>.shplugin`, and adds the release **ref** to `registry.json` `plugins[]` (multi-version: keeps every other version, replaces only the same id+version).
-6. Commits and pushes the registry change (the workflow on this repo republishes GitHub Pages) and runs `gh release create v<version> dist/<plugin-id>-<version>.shplugin --notes-file CHANGELOG.md` so the `.shplugin` is also attached as a release asset for offline installs.
+1. Builds the plugin's `.tpfwbplugin` archive locally (`scripts/build-tpfwbplugin.mjs`).
+2. Computes the SHA-256 of the `.tpfwbplugin` (the install artifact the backend downloads + checksum-verifies).
+3. Calls this repo's `scripts/build-plugin-release.mjs`, which maps the manifest onto the release axes (`compatibility.tpfwb` → `compatibility.core`, `pluginApiVersion` → `compatibility.pluginApi`, `security.trustLevel` → `official`), pins the archive sha256, and emits an **unsigned** plugin-release document (validated against `plugin-release.schema.json`).
+4. Ed25519-signs that document in place with `scripts/sign-release.mjs` (production key from `TPFWB_SIGNING_KEY`/`…_KEY_ID`, else the deterministic dev key) → `releases/plugins/<plugin-id>-<version>.json`.
+5. Copies `plugin.json` to `manifests/<plugin-id>-<version>.json`, copies the `.tpfwbplugin` to `artifacts/<plugin-id>-<version>.tpfwbplugin`, and adds the release **ref** to `registry.json` `plugins[]` (multi-version: keeps every other version, replaces only the same id+version).
+6. Commits and pushes the registry change (the workflow on this repo republishes GitHub Pages) and runs `gh release create v<version> dist/<plugin-id>-<version>.tpfwbplugin --notes-file CHANGELOG.md` so the `.tpfwbplugin` is also attached as a release asset for offline installs.
 
-After the GitHub Pages job finishes, every host with the `humdek-public` source enabled sees the new plugin in its **Available** tab on the next refresh. Because the registry now carries one ref per version, the CMS resolves the **newest version compatible with that host** (`@selfhelp/shared` `PluginRelease` + the backend `PluginReleaseResolver`), not just the latest overall.
+After the GitHub Pages job finishes, every host with the `humdek-public` source enabled sees the new plugin in its **Available** tab on the next refresh. Because the registry now carries one ref per version, the CMS resolves the **newest version compatible with that host** (`@tpfwb/shared` `PluginRelease` + the backend `PluginReleaseResolver`), not just the latest overall.
 
 ## Publishing a platform release
 
@@ -69,7 +77,7 @@ or `worker`) and fill it against the matching schema
   `backendCompatibility.requiredCoreRange` (and optional `requiredApiVersion`)
   via the reusable `compatibility.schema.json`. The manager resolves the newest
   non-blocked scheduler/worker whose `requiredCoreRange` the chosen core version
-  satisfies (`@shm/resolver` `pickSchedulerForCore` / `pickWorkerForCore`).
+  satisfies (`@tpfwb/manager-resolver` `pickSchedulerForCore` / `pickWorkerForCore`).
 
 Leave the `security` block to the signer (next step).
 
@@ -80,14 +88,14 @@ Sign the canonical JSON of the release **without** its `security` block:
 ```bash
 # production: pass the real key + key id (CI secrets)
 node scripts/sign-release.mjs --input releases/core/<id>.json \
-  --key "$SELFHELP_SIGNING_KEY" --key-id "$SELFHELP_SIGNING_KEY_ID"
+  --key "$TPFWB_SIGNING_KEY" --key-id "$TPFWB_SIGNING_KEY_ID"
 
 # local/dev: with no key in the environment it uses the deterministic dev key
 node scripts/sign-release.mjs --input releases/core/<id>.json
 ```
 
 This writes the `security` block `{signature, keyId, signedPayloadSha256}`. The
-signature is Ed25519 over the same canonical form the manager's `@shm/registry`
+signature is Ed25519 over the same canonical form the manager's `@tpfwb/manager-registry`
 re-computes, so the manager verifies exactly what was signed. Dev-keyed releases
 are refused by the manager in production — use a real key for `stable`.
 
@@ -104,7 +112,7 @@ Add a release ref to the matching top-level array so the manager can discover it
 
 Also keep these index-level fields current:
 
-- `requiresManager` — the minimum (and optional maximum) `sh-manager` semver
+- `requiresManager` — the minimum (and optional maximum) `tpfwb-manager` semver
   range allowed to consume this registry. Bump it when a release needs a newer
   manager; the manager refuses artifacts that require a newer manager than is
   installed.
@@ -149,10 +157,10 @@ flowchart LR
 
 The registry serves **metadata only**; the images are built and pushed elsewhere:
 
-- `sh-selfhelp_backend` → `.github/workflows/docker-release.yml` builds and pushes
-  `selfhelp-backend`, `selfhelp-worker`, and `selfhelp-scheduler`.
-- `sh-selfhelp_frontend` → `.github/workflows/frontend-release.yml` builds and
-  pushes `selfhelp-frontend`.
+- `tpfwb-backend` → `.github/workflows/docker-release.yml` builds and pushes
+  `tpfwb-backend`, `tpfwb-worker`, and `tpfwb-scheduler`.
+- `tpfwb-frontend` → `.github/workflows/frontend-release.yml` builds and
+  pushes `tpfwb-frontend`.
 
 Capture each image's **digest** (`sha256:…`) from the build log (or
 `docker buildx imagetools inspect <image>:<tag>`). Digests — not tags — are what
@@ -168,7 +176,7 @@ GitHub → **Actions → publish-core-release → Run workflow**, then fill the 
 - `channel` — `stable` for a real public release (`beta`/`nightly` as needed;
   `test` is for rehearsal only, see below).
 - `seed_from` *(optional)* — an existing release file to copy unchanged fields
-  from, e.g. `releases/core/selfhelp-core-0.1.0.json`. **Required for
+  from, e.g. `releases/core/tpfwb-core-0.1.0.json`. **Required for
   `mobile-preview`**: the `mobile-preview-release.json` descriptor the mobile
   repo emits (carries `bundledPlugins` + `mobileRendererVersion`).
 - `digests` — JSON of the digests from step 1. For `core`:
@@ -177,14 +185,14 @@ GitHub → **Actions → publish-core-release → Run workflow**, then fill the 
 - `metadata` *(optional)* — compatibility fields. For `core`:
   `{"minUpgradeFrom","pluginApi","frontendRange","migrationRange","destructive","php"}`;
   for services: `{"requiredCoreRange","requiredApiVersion"}`; for `frontend`
-  additionally `{"sharedPackageVersion"}` (the `@selfhelp/shared` version the
+  additionally `{"sharedPackageVersion"}` (the `@tpfwb/shared` version the
   image was built with — overrides the stale seeded `builtFrom` value); for
   `mobile-preview` additionally
   `{"mobileRendererVersion","reactNativeVersion","expoSdkVersion","sharedPackageVersion"}`.
 
 The job runs `scripts/publish-release.mjs`, which chains
 `assemble-release.mjs` → `sign-release.mjs` (with the production key from the
-`SELFHELP_SIGNING_KEY` / `SELFHELP_SIGNING_KEY_ID` secrets) →
+`TPFWB_SIGNING_KEY` / `TPFWB_SIGNING_KEY_ID` secrets) →
 `add-release-ref.mjs`, then re-runs `validate:unified` + `guard:trust` and opens a
 PR on branch `publish/<kind>-<version>`.
 
@@ -209,7 +217,7 @@ until this human merge.
 > - The workflow **never** pushes to `main` and **never** publishes Pages. Only a
 >   reviewed human merge does. Do not add auto-merge.
 > - The production **private** key lives **only** in the repo secret
->   `SELFHELP_SIGNING_KEY` (+ `…_KEY_ID`). Never commit it, paste it into a
+>   `TPFWB_SIGNING_KEY` (+ `…_KEY_ID`). Never commit it, paste it into a
 >   release doc, or echo it in a log.
 > - `stable` requires the production key — the workflow **refuses to dev-sign** a
 >   non-`test` channel, so a missing secret fails fast instead of shipping a
@@ -222,9 +230,9 @@ until this human merge.
 
 To rehearse the whole publish → install → update pipeline **without** the public
 registry or the production key, use the `test` channel with a dev-signed,
-locally-served registry. The SelfHelp Manager ships a copy-paste rehearsal
+locally-served registry. The TPF Workbench Manager ships a copy-paste rehearsal
 runbook and an automated Docker e2e that do exactly this — see
-`sh-manager/docs/operator/rehearsal-publish-install-update.md`. Rehearsal never
+`tpfwb-manager/docs/operator/rehearsal-publish-install-update.md`. Rehearsal never
 touches this repository, GitHub Pages, or the production key.
 
 ## Automatic release candidates (`auto-core-release`)
@@ -296,7 +304,7 @@ manual `publish-core-release` workflow.
 
 ### Automatic mobile-preview release candidates (`auto-mobile-preview-release`)
 
-The `selfhelp-mobile-preview` image stages itself the same way, but through a
+The `tpfwb-mobile-preview` image stages itself the same way, but through a
 **dedicated, simpler** workflow (`.github/workflows/auto-mobile-preview-release.yml`)
 rather than `resolve-core-candidate.mjs` — a mobile-preview release is a single
 self-contained image whose descriptor already declares its backend floor,
@@ -305,7 +313,7 @@ Manager later pairs it with core via `backendCompatibility.requiredCoreRange`.
 
 ```mermaid
 flowchart LR
-  tag["sh-selfhelp_mobile tag push (v*)"] --> img["web-preview-release.yml:\nbuild + push image, emit\nmobile-preview-release.json (unsigned)"]
+  tag["tpfwb-mobile tag push (v*)"] --> img["web-preview-release.yml:\nbuild + push image, emit\nmobile-preview-release.json (unsigned)"]
   img --> disp["repository_dispatch\nmobile-preview-image-published\n{version, repo, digests.image}"]
   disp --> dl["download the attached descriptor\n+ cross-check the payload digest"]
   dl --> chain["publish-release.mjs\n(assemble seed -> prod-sign -> ref -> validate)"]
@@ -343,10 +351,10 @@ Every push to `main` (and every PR against it) triggers `.github/workflows/build
 
 1. Validates `registry.json` against `registry.schema.json` (`ajv validate`).
 2. Runs `scripts/guard-trust-fields.mjs` against `registry.json` (see [signing.md](signing.md)).
-3. Verifies `plugin-manifest.schema.json` is byte-identical to the canonical host copy (fetched from `sh-selfhelp_backend`); a drift fails the build.
+3. Verifies `plugin-manifest.schema.json` is byte-identical to the canonical host copy (fetched from `tpfwb-backend`); a drift fails the build.
 4. Validates each manifest under `manifests/` against `plugin-manifest.schema.json`.
 5. On `main` only: publishes the repository contents (excluding `.git` and `.github`) to GitHub Pages.
 
-Plugins do not run their own build step inside this repo; they push the pre-built `.shplugin` artifact, the manifest file, and the **signed plugin-release document + ref** via the `publish-to-registry` script.
+Plugins do not run their own build step inside this repo; they push the pre-built `.tpfwbplugin` artifact, the manifest file, and the **signed plugin-release document + ref** via the `publish-to-registry` script.
 
 Local equivalents of the validation steps are available through `package.json` scripts: `npm run validate` (registry schema), `npm run validate:unified` (index + every signed core/frontend/scheduler/worker **and plugin** release + signature re-verification), and `npm run guard:trust` (rejects placeholder/`dev` signing on any `official` plugin release).

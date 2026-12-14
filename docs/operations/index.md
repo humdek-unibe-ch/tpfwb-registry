@@ -2,8 +2,8 @@
 
 Audience: Plugin authors and registry maintainers.
 Status: active.
-Applies to: `sh2-plugin-registry`.
-Last verified: 2026-06-10.
+Applies to: `tpfwb-registry`.
+Last verified: 2026-12-12.
 Source of truth: `scripts/`, `.github/workflows/build-registry.yml`, and `package.json`.
 
 - [release-runbook.md](release-runbook.md) - Step-by-step release guide: when to tag backend/frontend/plugins, what runs automatically (including the auto-staged core/frontend release PRs), how to publish a signed platform release, and which keys/secrets go where.
