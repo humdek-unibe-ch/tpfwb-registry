@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
  *    trusted-keys.json + advisories.json against their JSON Schemas.
  * 2. Verifies each signed core/frontend release's Ed25519 signature against the
  *    trusted keys, using the SAME canonical-JSON form as sign.mjs / the host
- *    SignedPayloadBuilder / the manager's @shm/registry.
+ *    SignedPayloadBuilder / the manager's @tpfwb/manager-registry.
  *
  * This is the registry half of the "schema validation / signature / checksum"
  * gate. Run via `npm run validate:unified`.
@@ -56,7 +56,7 @@ function validate(schemaFile, dataFile, data) {
   return true;
 }
 
-// ---- canonical form (byte-identical to sign.mjs / @shm/registry) ----
+// ---- canonical form (byte-identical to sign.mjs / @tpfwb/manager-registry) ----
 function canonicalStringify(value) {
   if (value === null) return 'null';
   if (typeof value === 'string') return JSON.stringify(value);

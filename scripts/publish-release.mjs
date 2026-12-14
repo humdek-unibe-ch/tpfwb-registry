@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
  * Reads grouped inputs from the environment (so workflow_dispatch stays within
  * GitHub's input cap), then runs the full local publish chain:
  *
- *   1. assemble    -> releases/<kind>/selfhelp-<kind>-<version>.json (unsigned)
+ *   1. assemble    -> releases/<kind>/tpfwb-<kind>-<version>.json (unsigned)
  *   2. sign        -> sign-release.mjs with the PRODUCTION key from env
  *   3. add ref     -> registry.json (so validate:unified covers the new release)
  *
@@ -34,7 +34,7 @@ SPDX-License-Identifier: MPL-2.0
  *                         {mobileRendererVersion, reactNativeVersion,
  *                         expoSdkVersion, sharedPackageVersion}  (optional)
  *   PUBLISH_IMAGE_OWNER   ghcr owner for image tags               (default humdek-unibe-ch)
- *   SELFHELP_SIGNING_KEY / _ID   production Ed25519 key + id (set by CI secret)
+ *   TPFWB_SIGNING_KEY / _ID   production Ed25519 key + id (set by CI secret)
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ const ROOT = path.join(SCRIPTS, '..');
  */
 export function buildPublishArgs({ kind, version, channel, digests = {}, metadata = {}, owner = 'humdek-unibe-ch' }) {
   if (!version) throw new Error('version is required.');
-  const tag = (svc) => `ghcr.io/${owner}/selfhelp-${svc}:${version}`;
+  const tag = (svc) => `ghcr.io/${owner}/tpfwb-${svc}:${version}`;
   const base = { kind, version, ...(channel ? { channel } : {}) };
   if (kind === 'core') {
     return prune({
@@ -147,14 +147,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const seed = seedFrom ? JSON.parse(readFileSync(seedFrom, 'utf8')) : {};
     const body = assembleRelease(kind, args, seed);
 
-    const releaseUrl = `releases/${kind}/selfhelp-${kind}-${version}.json`;
+    const releaseUrl = `releases/${kind}/tpfwb-${kind}-${version}.json`;
     const outPath = path.join(ROOT, releaseUrl);
     // The first release of a new kind (e.g. mobile-preview) has no directory yet.
     mkdirSync(path.dirname(outPath), { recursive: true });
     writeFileSync(outPath, JSON.stringify(body, null, 2) + '\n', 'utf8');
     process.stderr.write(`assembled ${releaseUrl}\n`);
 
-    // Sign with the production key (sign-release.mjs reads SELFHELP_SIGNING_KEY/_ID from env).
+    // Sign with the production key (sign-release.mjs reads TPFWB_SIGNING_KEY/_ID from env).
     execFileSync('node', [path.join(SCRIPTS, 'sign-release.mjs'), '--input', outPath], {
       stdio: 'inherit',
       env: process.env,

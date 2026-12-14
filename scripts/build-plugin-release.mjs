@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 */
 /**
  * `build-plugin-release.mjs` — build an UNSIGNED plugin release document from a
- * plugin `plugin.json` manifest + its published `.shplugin` artifact.
+ * plugin `plugin.json` manifest + its published `.tpfwbplugin` artifact.
  *
  * This is the plugin sibling of `assemble-release.mjs` (which builds platform
  * core/frontend/scheduler/worker releases). It is the first half of the plugin
@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
  *     (this script)                 (adds `security`)     (schema+signature)    (add the ref)
  *
  * It maps the author-facing manifest axes onto the release axes (the resolved
- * cross-repo naming): manifest `compatibility.selfhelp` -> release
+ * cross-repo naming): manifest `compatibility.tpfwb` -> release
  * `compatibility.core`; manifest `pluginApiVersion` -> release
  * `compatibility.pluginApi` (a `>=x.y.0 <x.(y+1).0` range for 0.x, `>=x.y.z
  * <(x+1).0.0` for >=1.0); manifest `security.trustLevel === "official"` ->
@@ -26,9 +26,9 @@ SPDX-License-Identifier: MPL-2.0
  *
  * Inputs:
  *   --manifest <path>        plugin.json (required)
- *   --archive-sha256 <hex>   sha256 of the .shplugin (required; `sha256:` ok)
+ *   --archive-sha256 <hex>   sha256 of the .tpfwbplugin (required; `sha256:` ok)
  *   --base-url <https://.../> registry base URL (default: registry.json baseUrl)
- *   --archive-url <url>       override artifacts.archiveUrl (default: <base>/artifacts/<id>-<ver>.shplugin)
+ *   --archive-url <url>       override artifacts.archiveUrl (default: <base>/artifacts/<id>-<ver>.tpfwbplugin)
  *   --manifest-url <url>      override artifacts.manifestUrl (default: <base>/manifests/<id>-<ver>.json)
  *   --channel <name>         stable (default) | beta | nightly | test
  *   --released-at <iso>      publish timestamp (default: now, ISO-8601)
@@ -69,17 +69,17 @@ export function buildPluginRelease(manifest, { channel = 'stable', archiveSha256
   const version = manifest.version;
   if (!id || !version) throw new Error('plugin.json missing id or version.');
   if (!CHANNELS.includes(channel)) throw new Error(`channel must be one of: ${CHANNELS.join(', ')} (got ${channel}).`);
-  const core = manifest?.compatibility?.selfhelp;
-  if (!core) throw new Error('plugin.json missing compatibility.selfhelp.');
+  const core = manifest?.compatibility?.tpfwb;
+  if (!core) throw new Error('plugin.json missing compatibility.tpfwb.');
   if (!manifest.pluginApiVersion) throw new Error('plugin.json missing pluginApiVersion.');
   const sha = normaliseSha(archiveSha256);
 
   const base = normaliseBaseUrl(baseUrl);
-  const resolvedArchiveUrl = archiveUrl || join(base, `artifacts/${id}-${version}.shplugin`);
+  const resolvedArchiveUrl = archiveUrl || join(base, `artifacts/${id}-${version}.tpfwbplugin`);
   const resolvedManifestUrl = manifestUrl || join(base, `manifests/${id}-${version}.json`);
 
   const release = {
-    kind: 'selfhelp-plugin-release',
+    kind: 'tpfwb-plugin-release',
     id,
     version,
     releasedAt: typeof releasedAt === 'string' && releasedAt !== '' ? releasedAt : new Date().toISOString(),

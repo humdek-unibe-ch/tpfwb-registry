@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { resolveCandidate, planReconcile, planFromEvent } from './resolve-core-candidate.mjs';
 
 const DIGESTS = {
-  'ghcr.io/acme/selfhelp-backend:0.2.0': 'sha256:backend-2',
-  'ghcr.io/acme/selfhelp-worker:0.2.0': 'sha256:worker-2',
-  'ghcr.io/acme/selfhelp-scheduler:0.2.0': 'sha256:scheduler-2',
-  'ghcr.io/acme/selfhelp-frontend:0.1.4': 'sha256:frontend-4',
-  'ghcr.io/acme/selfhelp-frontend:0.2.0': 'sha256:frontend-20',
+  'ghcr.io/acme/tpfwb-backend:0.2.0': 'sha256:backend-2',
+  'ghcr.io/acme/tpfwb-worker:0.2.0': 'sha256:worker-2',
+  'ghcr.io/acme/tpfwb-scheduler:0.2.0': 'sha256:scheduler-2',
+  'ghcr.io/acme/tpfwb-frontend:0.1.4': 'sha256:frontend-4',
+  'ghcr.io/acme/tpfwb-frontend:0.2.0': 'sha256:frontend-20',
 };
 
 /** A registry with stable core 0.1.1 + frontend 0.1.3 already published. */
@@ -25,10 +25,10 @@ function fakeCtx(overrides = {}) {
     owner: 'acme',
     registry: {
       core: [
-        { id: 'selfhelp-core-0.1.1', version: '0.1.1', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.1.1.json' },
+        { id: 'tpfwb-core-0.1.1', version: '0.1.1', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.1.1.json' },
       ],
       frontend: [
-        { id: 'selfhelp-frontend-0.1.3', version: '0.1.3', channel: 'stable', releaseUrl: 'releases/frontend/selfhelp-frontend-0.1.3.json' },
+        { id: 'tpfwb-frontend-0.1.3', version: '0.1.3', channel: 'stable', releaseUrl: 'releases/frontend/tpfwb-frontend-0.1.3.json' },
       ],
       ...overrides.registry,
     },
@@ -45,14 +45,14 @@ function fakeCtx(overrides = {}) {
       return DIGESTS[image] ?? null;
     },
     async fetchComponentJson(repo, ref, file) {
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_backend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-backend') {
         return { kind: 'core', supports: { frontend: '>=0.1.0 <0.2.0' }, minimumDirectUpgradeFrom: '0.1.0', pluginApiVersion: '0.1.0', php: '8.4' };
       }
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
         return { kind: 'frontend', supports: { core: '^0.1.0' }, requiredApiVersion: '0.1.0' };
       }
       if (file === 'package-lock.json') {
-        return { packages: { 'node_modules/@selfhelp/shared': { version: '1.5.0' } } };
+        return { packages: { 'node_modules/@tpfwb/shared': { version: '1.5.0' } } };
       }
       return null;
     },
@@ -67,10 +67,10 @@ function fakeCtx(overrides = {}) {
 }
 
 const WAVE_DIGESTS = {
-  'ghcr.io/acme/selfhelp-backend:0.1.12': 'sha256:backend-112',
-  'ghcr.io/acme/selfhelp-worker:0.1.12': 'sha256:worker-112',
-  'ghcr.io/acme/selfhelp-scheduler:0.1.12': 'sha256:scheduler-112',
-  'ghcr.io/acme/selfhelp-frontend:0.1.19': 'sha256:frontend-119',
+  'ghcr.io/acme/tpfwb-backend:0.1.12': 'sha256:backend-112',
+  'ghcr.io/acme/tpfwb-worker:0.1.12': 'sha256:worker-112',
+  'ghcr.io/acme/tpfwb-scheduler:0.1.12': 'sha256:scheduler-112',
+  'ghcr.io/acme/tpfwb-frontend:0.1.19': 'sha256:frontend-119',
 };
 
 /**
@@ -85,10 +85,10 @@ function waveCtx(overrides = {}) {
     owner: 'acme',
     registry: {
       core: [
-        { id: 'selfhelp-core-0.1.11', version: '0.1.11', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.1.11.json' },
+        { id: 'tpfwb-core-0.1.11', version: '0.1.11', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.1.11.json' },
       ],
       frontend: [
-        { id: 'selfhelp-frontend-0.1.17', version: '0.1.17', channel: 'stable', releaseUrl: 'releases/frontend/selfhelp-frontend-0.1.17.json' },
+        { id: 'tpfwb-frontend-0.1.17', version: '0.1.17', channel: 'stable', releaseUrl: 'releases/frontend/tpfwb-frontend-0.1.17.json' },
       ],
       ...overrides.registry,
     },
@@ -105,14 +105,14 @@ function waveCtx(overrides = {}) {
       return WAVE_DIGESTS[image] ?? null;
     },
     async fetchComponentJson(repo, ref, file) {
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_backend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-backend') {
         return { kind: 'core', supports: { frontend: '>=0.1.18 <0.2.0' }, minimumDirectUpgradeFrom: '0.1.0', pluginApiVersion: '0.1.0', php: '8.4' };
       }
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
         return { kind: 'frontend', supports: { core: '>=0.1.12 <0.2.0' }, requiredApiVersion: '0.1.0' };
       }
       if (file === 'package-lock.json') {
-        return { packages: { 'node_modules/@selfhelp/shared': { version: '1.7.0' } } };
+        return { packages: { 'node_modules/@tpfwb/shared': { version: '1.7.0' } } };
       }
       return null;
     },
@@ -120,8 +120,8 @@ function waveCtx(overrides = {}) {
       return ['Version20260501000000', 'Version20260617093424'];
     },
     async listTags(repo) {
-      if (repo === 'sh-selfhelp_backend') return ['v0.1.12', 'v0.1.11'];
-      if (repo === 'sh-selfhelp_frontend') return ['v0.1.19', 'v0.1.18', 'v0.1.17'];
+      if (repo === 'tpfwb-backend') return ['v0.1.12', 'v0.1.11'];
+      if (repo === 'tpfwb-frontend') return ['v0.1.19', 'v0.1.18', 'v0.1.17'];
       return [];
     },
     ...overrides.fns,
@@ -143,7 +143,7 @@ test('core candidate: exact-version counterpart inside both ranges resolves read
   assert.equal(res.publish.metadata.frontendRange, '>=0.1.0 <0.2.0');
   assert.equal(res.publish.metadata.migrationRange, 'Version20260501000000..Version20260610124237');
   assert.equal(res.publish.metadata.pluginApi, '0.1.0');
-  assert.equal(res.publish.seedFrom, 'releases/core/selfhelp-core-0.1.1.json');
+  assert.equal(res.publish.seedFrom, 'releases/core/tpfwb-core-0.1.1.json');
 });
 
 test('frontend candidate: caret range match against existing core resolves ready', async () => {
@@ -153,7 +153,7 @@ test('frontend candidate: caret range match against existing core resolves ready
   assert.equal(res.publish.metadata.requiredCoreRange, '^0.1.0');
   // sharedPackageVersion is pulled from the component's lockfile at the tag
   assert.equal(res.publish.metadata.sharedPackageVersion, '1.5.0');
-  assert.equal(res.publish.seedFrom, 'releases/frontend/selfhelp-frontend-0.1.3.json');
+  assert.equal(res.publish.seedFrom, 'releases/frontend/tpfwb-frontend-0.1.3.json');
 });
 
 test('missing component: no stable counterpart blocks the candidate', async () => {
@@ -199,7 +199,7 @@ test('unpublished image: missing GHCR tag is an error, not a release', async () 
 test('reconcile plan: latest repo tag missing from the registry becomes a candidate', async () => {
   const ctx = fakeCtx({
     fns: {
-      listTags: async (repo) => (repo === 'sh-selfhelp_backend' ? ['v0.2.0', 'v0.1.1'] : ['v0.1.3']),
+      listTags: async (repo) => (repo === 'tpfwb-backend' ? ['v0.2.0', 'v0.1.1'] : ['v0.1.3']),
     },
   });
   const plan = await planReconcile(ctx);
@@ -248,7 +248,7 @@ test('coordinated wave: still blocks when no compatible counterpart tag exists y
   // Frontend 0.1.18+ has not been tagged yet, so there is genuinely nothing to
   // pair core 0.1.12 with — the resolver must keep failing loudly.
   const ctx = waveCtx({
-    fns: { listTags: async (repo) => (repo === 'sh-selfhelp_frontend' ? ['v0.1.17'] : ['v0.1.12', 'v0.1.11']) },
+    fns: { listTags: async (repo) => (repo === 'tpfwb-frontend' ? ['v0.1.17'] : ['v0.1.12', 'v0.1.11']) },
   });
   const res = await resolveCandidate({ kind: 'core', version: '0.1.12' }, ctx);
   assert.equal(res.status, 'incompatible');
@@ -261,12 +261,12 @@ test('coordinated wave: skips a counterpart tag whose own range excludes us, tak
   const ctx = waveCtx({
     fns: {
       listTags: async (repo) =>
-        repo === 'sh-selfhelp_frontend' ? ['v0.1.20', 'v0.1.18', 'v0.1.17'] : ['v0.1.12', 'v0.1.11'],
+        repo === 'tpfwb-frontend' ? ['v0.1.20', 'v0.1.18', 'v0.1.17'] : ['v0.1.12', 'v0.1.11'],
       fetchComponentJson: async (repo, ref, file) => {
-        if (file === 'release-manifest.json' && repo === 'sh-selfhelp_backend') {
+        if (file === 'release-manifest.json' && repo === 'tpfwb-backend') {
           return { kind: 'core', supports: { frontend: '>=0.1.18 <0.2.0' }, minimumDirectUpgradeFrom: '0.1.0', pluginApiVersion: '0.1.0', php: '8.4' };
         }
-        if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+        if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
           if (ref === 'v0.1.20') return { kind: 'frontend', supports: { core: '>=0.1.13 <0.2.0' } };
           return { kind: 'frontend', supports: { core: '>=0.1.12 <0.2.0' } };
         }
@@ -280,11 +280,11 @@ test('coordinated wave: skips a counterpart tag whose own range excludes us, tak
 });
 
 const WAVE_036_DIGESTS = {
-  'ghcr.io/acme/selfhelp-backend:0.1.36': 'sha256:backend-136',
-  'ghcr.io/acme/selfhelp-worker:0.1.36': 'sha256:worker-136',
-  'ghcr.io/acme/selfhelp-scheduler:0.1.36': 'sha256:scheduler-136',
-  'ghcr.io/acme/selfhelp-frontend:0.1.63': 'sha256:frontend-163',
-  'ghcr.io/acme/selfhelp-frontend:0.1.62': 'sha256:frontend-162',
+  'ghcr.io/acme/tpfwb-backend:0.1.36': 'sha256:backend-136',
+  'ghcr.io/acme/tpfwb-worker:0.1.36': 'sha256:worker-136',
+  'ghcr.io/acme/tpfwb-scheduler:0.1.36': 'sha256:scheduler-136',
+  'ghcr.io/acme/tpfwb-frontend:0.1.63': 'sha256:frontend-163',
+  'ghcr.io/acme/tpfwb-frontend:0.1.62': 'sha256:frontend-162',
 };
 
 function wave036Ctx(overrides = {}) {
@@ -292,10 +292,10 @@ function wave036Ctx(overrides = {}) {
     owner: 'acme',
     registry: {
       core: [
-        { id: 'selfhelp-core-0.1.35', version: '0.1.35', channel: 'stable', releaseUrl: 'releases/core/selfhelp-core-0.1.35.json' },
+        { id: 'tpfwb-core-0.1.35', version: '0.1.35', channel: 'stable', releaseUrl: 'releases/core/tpfwb-core-0.1.35.json' },
       ],
       frontend: [
-        { id: 'selfhelp-frontend-0.1.62', version: '0.1.62', channel: 'stable', releaseUrl: 'releases/frontend/selfhelp-frontend-0.1.62.json' },
+        { id: 'tpfwb-frontend-0.1.62', version: '0.1.62', channel: 'stable', releaseUrl: 'releases/frontend/tpfwb-frontend-0.1.62.json' },
       ],
       ...overrides.registry,
     },
@@ -312,14 +312,14 @@ function wave036Ctx(overrides = {}) {
       return WAVE_036_DIGESTS[image] ?? null;
     },
     async fetchComponentJson(repo, ref, file) {
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_backend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-backend') {
         return { kind: 'core', supports: { frontend: '>=0.1.63 <0.2.0' }, minimumDirectUpgradeFrom: '0.1.0', pluginApiVersion: '0.1.0', php: '8.4' };
       }
-      if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+      if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
         return { kind: 'frontend', supports: { core: '>=0.1.36 <0.2.0' }, requiredApiVersion: '0.1.0' };
       }
       if (file === 'package-lock.json') {
-        return { packages: { 'node_modules/@selfhelp/shared': { version: '1.21.6' } } };
+        return { packages: { 'node_modules/@tpfwb/shared': { version: '1.21.6' } } };
       }
       return null;
     },
@@ -337,7 +337,7 @@ test('wave 0.1.36: core + frontend 0.1.63 tag pair is supported', async () => {
   const ctx = wave036Ctx({
     fns: {
       listTags: async (repo) =>
-        repo === 'sh-selfhelp_frontend' ? ['v0.1.63', 'v0.1.62'] : ['v0.1.36', 'v0.1.35'],
+        repo === 'tpfwb-frontend' ? ['v0.1.63', 'v0.1.62'] : ['v0.1.36', 'v0.1.35'],
     },
   });
   const res = await resolveCandidate({ kind: 'core', version: '0.1.36' }, ctx);
@@ -348,7 +348,7 @@ test('wave 0.1.36: core + frontend 0.1.63 tag pair is supported', async () => {
 test('wave 0.1.36: core rejects published frontend 0.1.62 below floor', async () => {
   const ctx = wave036Ctx({
     fns: {
-      listTags: async (repo) => (repo === 'sh-selfhelp_frontend' ? ['v0.1.62'] : ['v0.1.36']),
+      listTags: async (repo) => (repo === 'tpfwb-frontend' ? ['v0.1.62'] : ['v0.1.36']),
     },
   });
   const res = await resolveCandidate({ kind: 'core', version: '0.1.36' }, ctx);
@@ -358,16 +358,16 @@ test('wave 0.1.36: core rejects published frontend 0.1.62 below floor', async ()
 test('wave 0.1.36: frontend rejects core 0.1.35 below floor', async () => {
   const ctx = wave036Ctx({
     fns: {
-      listTags: async (repo) => (repo === 'sh-selfhelp_backend' ? ['v0.1.35'] : ['v0.1.63']),
+      listTags: async (repo) => (repo === 'tpfwb-backend' ? ['v0.1.35'] : ['v0.1.63']),
       fetchComponentJson: async (repo, ref, file) => {
-        if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+        if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
           return { kind: 'frontend', supports: { core: '>=0.1.36 <0.2.0' }, requiredApiVersion: '0.1.0' };
         }
-        if (file === 'release-manifest.json' && repo === 'sh-selfhelp_backend') {
+        if (file === 'release-manifest.json' && repo === 'tpfwb-backend') {
           return { kind: 'core', supports: { frontend: '>=0.1.62 <0.2.0' }, pluginApiVersion: '0.1.0', php: '8.4' };
         }
         if (file === 'package-lock.json') {
-          return { packages: { 'node_modules/@selfhelp/shared': { version: '1.21.6' } } };
+          return { packages: { 'node_modules/@tpfwb/shared': { version: '1.21.6' } } };
         }
         return null;
       },
@@ -381,7 +381,7 @@ test('wave 0.1.36: missing supports.core on frontend manifest errors clearly', a
   const ctx = wave036Ctx({
     fns: {
       fetchComponentJson: async (repo, ref, file) => {
-        if (file === 'release-manifest.json' && repo === 'sh-selfhelp_frontend') {
+        if (file === 'release-manifest.json' && repo === 'tpfwb-frontend') {
           return { kind: 'frontend', supports: {}, requiredApiVersion: '0.1.0' };
         }
         return null;

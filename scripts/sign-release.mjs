@@ -4,22 +4,22 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Sign a SelfHelp distribution release document (core/frontend/scheduler/worker).
+ * Sign a TPF Workbench distribution release document (core/frontend/scheduler/worker).
  *
  * Unlike scripts/sign.mjs (which builds the canonical *plugin* payload), this
  * signs a whole release document: it strips any existing `security` block,
  * canonicalises the remainder (byte-identical to validate-unified.mjs /
- * @shm/registry / the manager fixture signer), Ed25519-signs it, and writes the
+ * @tpfwb/manager-registry / the manager fixture signer), Ed25519-signs it, and writes the
  * release back with a fresh `security` block:
  *
  *     { signature, keyId, signedPayloadSha256 }
  *
  * Key selection (same precedence as sign.mjs):
  *   --key <base64-64-byte-secret> + --key-id <id>     (production)
- *   SELFHELP_SIGNING_KEY + SELFHELP_SIGNING_KEY_ID
+ *   TPFWB_SIGNING_KEY + TPFWB_SIGNING_KEY_ID
  *   (default) the DETERMINISTIC DEV FIXTURE key derived from the fixed seed
- *             'selfhelp-dev-registry-signing-key-v1', keyId
- *             'selfhelp-dev-fixture'. This is the same dev key the manager
+ *             'tpfwb-dev-registry-signing-key-v1', keyId
+ *             'tpfwb-dev-fixture'. This is the same dev key the manager
  *             fixtures use, so the signed-offline test/rehearsal path works
  *             end-to-end. It is NOT a production key and is NOT listed in
  *             keys/trusted-keys.json — every committed release document is
@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
  *             rejects fixture-keyed documents.
  *
  * Usage:
- *   node scripts/sign-release.mjs --input releases/scheduler/selfhelp-scheduler-0.1.0.json
+ *   node scripts/sign-release.mjs --input releases/scheduler/tpfwb-scheduler-0.1.0.json
  *   node scripts/sign-release.mjs --input <file> --out <file>
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -43,8 +43,8 @@ const require = createRequire(import.meta.url);
 // verifier only needs interoperable Ed25519 verification, which works fine.
 const nacl = require('tweetnacl');
 
-const DEV_KEY_ID = 'selfhelp-dev-fixture';
-const DEV_SEED_PHRASE = 'selfhelp-dev-registry-signing-key-v1';
+const DEV_KEY_ID = 'tpfwb-dev-fixture';
+const DEV_SEED_PHRASE = 'tpfwb-dev-registry-signing-key-v1';
 const SECRET_KEY_BYTES = 64;
 
 function parseArgs(rest) {
@@ -80,10 +80,10 @@ function sha256Hex(s) {
 }
 
 function resolveKey(args) {
-  const keyB64 = args.key || env.SELFHELP_SIGNING_KEY;
+  const keyB64 = args.key || env.TPFWB_SIGNING_KEY;
   if (keyB64) {
-    const keyId = args['key-id'] || env.SELFHELP_SIGNING_KEY_ID;
-    if (!keyId) throw new Error('--key-id (or SELFHELP_SIGNING_KEY_ID) is required when a key is supplied.');
+    const keyId = args['key-id'] || env.TPFWB_SIGNING_KEY_ID;
+    if (!keyId) throw new Error('--key-id (or TPFWB_SIGNING_KEY_ID) is required when a key is supplied.');
     const secretKey = new Uint8Array(Buffer.from(keyB64, 'base64'));
     if (secretKey.length !== SECRET_KEY_BYTES) {
       throw new Error(`Signing key must be ${SECRET_KEY_BYTES} bytes (got ${secretKey.length}).`);

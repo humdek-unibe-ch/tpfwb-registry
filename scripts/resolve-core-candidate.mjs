@@ -47,8 +47,8 @@ const ROOT = path.join(SCRIPTS, '..');
 
 /** Component repositories by release kind. */
 export const COMPONENT_REPOS = {
-  core: 'sh-selfhelp_backend',
-  frontend: 'sh-selfhelp_frontend',
+  core: 'tpfwb-backend',
+  frontend: 'tpfwb-frontend',
 };
 
 const SEMVER_OPTS = { includePrerelease: true };
@@ -109,7 +109,7 @@ export async function resolveCandidate(candidate, ctx) {
   const services = kind === 'core' ? ['backend', 'worker', 'scheduler'] : ['frontend'];
   const resolved = {};
   for (const svc of services) {
-    const image = `ghcr.io/${ctx.owner}/selfhelp-${svc}:${version}`;
+    const image = `ghcr.io/${ctx.owner}/tpfwb-${svc}:${version}`;
     const digest = await ctx.resolveImageDigest(image);
     if (!digest) {
       return { status: 'error', reasons: [`Image ${image} is not published on GHCR (did the image workflow succeed?).`] };
@@ -340,7 +340,7 @@ async function migrationRangeFromRepo(ctx, repo, ref) {
 
 async function sharedVersionFromLock(ctx, repo, ref) {
   const lock = await ctx.fetchComponentJson(repo, ref, 'package-lock.json');
-  return lock?.packages?.['node_modules/@selfhelp/shared']?.version;
+  return lock?.packages?.['node_modules/@tpfwb/shared']?.version;
 }
 
 function parseMaybeJson(raw, label) {
@@ -363,7 +363,7 @@ function prune(obj) {
 
 export function realCtx({ owner = 'humdek-unibe-ch', token = process.env.GITHUB_TOKEN } = {}) {
   const apiHeaders = {
-    'user-agent': 'selfhelp-registry-resolver',
+    'user-agent': 'tpfwb-registry-resolver',
     accept: 'application/vnd.github+json',
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   };
@@ -379,7 +379,7 @@ export function realCtx({ owner = 'humdek-unibe-ch', token = process.env.GITHUB_
       // The local checkout exists in CI; prefer the API so the answer covers
       // remote branches even on a shallow clone.
       const res = await fetch(
-        `https://api.github.com/repos/${owner}/sh2-plugin-registry/branches/${encodeURIComponent(branch)}`,
+        `https://api.github.com/repos/${owner}/tpfwb-registry/branches/${encodeURIComponent(branch)}`,
         { headers: apiHeaders },
       );
       return res.status === 200;

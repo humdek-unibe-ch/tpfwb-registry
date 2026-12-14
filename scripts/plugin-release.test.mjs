@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - pluginApiRange: 0.x caret semantics (every pre-1.0 minor is breaking).
  *   - buildPluginRelease: maps a plugin.json manifest onto a schema-valid,
  *     UNSIGNED plugin release document with the resolved cross-repo axis names
- *     (manifest compatibility.selfhelp -> release compatibility.core, manifest
+ *     (manifest compatibility.tpfwb -> release compatibility.core, manifest
  *     pluginApiVersion -> release compatibility.pluginApi, official from
  *     security.trustLevel), throwing on a bad checksum.
  */
@@ -21,11 +21,11 @@ const BASE = 'https://registry.example.test/';
 
 function manifest(overrides = {}) {
   return {
-    id: 'sh2-shp-survey-js',
+    id: 'tpfwb-pl-survey_js',
     name: 'SurveyJS',
     version: '0.1.0',
     pluginApiVersion: '0.1.0',
-    compatibility: { selfhelp: '>=0.1.0 <0.2.0' },
+    compatibility: { tpfwb: '>=0.1.0 <0.2.0' },
     security: { trustLevel: 'official' },
     dependencies: [],
     ...overrides,
@@ -40,18 +40,18 @@ test('pluginApiRange applies 0.x caret semantics (pre-1.0 minor is breaking)', (
 
 test('buildPluginRelease maps the manifest onto a schema-valid release document', () => {
   const release = buildPluginRelease(manifest(), { channel: 'stable', archiveSha256: SHA, baseUrl: BASE });
-  assert.equal(release.kind, 'selfhelp-plugin-release');
-  assert.equal(release.id, 'sh2-shp-survey-js');
+  assert.equal(release.kind, 'tpfwb-plugin-release');
+  assert.equal(release.id, 'tpfwb-pl-survey_js');
   assert.equal(release.version, '0.1.0');
   assert.equal(release.channel, 'stable');
   assert.equal(release.official, true);
-  // Resolved cross-repo axis names: manifest.compatibility.selfhelp -> core,
+  // Resolved cross-repo axis names: manifest.compatibility.tpfwb -> core,
   // manifest.pluginApiVersion -> compatibility.pluginApi (range).
   assert.equal(release.compatibility.core, '>=0.1.0 <0.2.0');
   assert.equal(release.compatibility.pluginApi, '>=0.1.0 <0.2.0');
   assert.equal(release.artifacts.sha256, `sha256:${SHA}`);
-  assert.equal(release.artifacts.archiveUrl, `${BASE}artifacts/sh2-shp-survey-js-0.1.0.shplugin`);
-  assert.equal(release.artifacts.manifestUrl, `${BASE}manifests/sh2-shp-survey-js-0.1.0.json`);
+  assert.equal(release.artifacts.archiveUrl, `${BASE}artifacts/tpfwb-pl-survey_js-0.1.0.tpfwbplugin`);
+  assert.equal(release.artifacts.manifestUrl, `${BASE}manifests/tpfwb-pl-survey_js-0.1.0.json`);
   // sign-release.mjs adds `security` afterwards; the assembled doc has none yet.
   assert.equal(release.security, undefined);
 });
@@ -73,7 +73,7 @@ test('buildPluginRelease carries additive mobile compatibility axes when declare
   const withMobile = buildPluginRelease(
     manifest({
       compatibility: {
-        selfhelp: '>=0.1.0 <0.2.0',
+        tpfwb: '>=0.1.0 <0.2.0',
         mobile: '>=0.1.0 <0.2.0',
         reactNative: '^0.83.0',
         expoSdk: '^55.0.0',

@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
  *   --kind core|frontend|scheduler|worker|mobile-preview   release kind (required)
  *   --version <semver>                       release version (required)
  *   --channel stable|beta|nightly|test       default: inherited / `stable`
- *   --id <id>                                default: selfhelp-<kind>-<version>
+ *   --id <id>                                default: tpfwb-<kind>-<version>
  *   --released-at <iso8601>                  default: now (every kind). A seeded
  *                                            releasedAt is inherited ONLY when
  *                                            re-assembling the SAME version —
@@ -55,7 +55,7 @@ SPDX-License-Identifier: MPL-2.0
  *   --required-core-range <range>
  *   --required-api-version <version>         (frontend: required; services: optional)
  *   --shared-package-version <version>       (frontend + mobile-preview: the
- *                                            @selfhelp/shared version the image was
+ *                                            @tpfwb/shared version the image was
  *                                            built with; overrides seeded builtFrom)
  *
  * Mobile-preview-only inputs (NOT image-derivable — normally seeded via --from
@@ -67,13 +67,13 @@ SPDX-License-Identifier: MPL-2.0
  *                                            {bundledPlugins:[...]}); overrides seed
  *
  * Example (a 0.2.0 core that mirrors 0.1.0 but with new images + migrations):
- *   node scripts/assemble-release.mjs --kind core --from releases/core/selfhelp-core-0.1.0.json \
+ *   node scripts/assemble-release.mjs --kind core --from releases/core/tpfwb-core-0.1.0.json \
  *     --version 0.2.0 --channel stable --min-upgrade-from 0.1.0 \
- *     --backend-image ghcr.io/humdek-unibe-ch/selfhelp-backend:0.2.0 --backend-digest sha256:... \
- *     --worker-image ghcr.io/humdek-unibe-ch/selfhelp-worker:0.2.0 --worker-digest sha256:... \
- *     --scheduler-image ghcr.io/humdek-unibe-ch/selfhelp-scheduler:0.2.0 --scheduler-digest sha256:... \
+ *     --backend-image ghcr.io/humdek-unibe-ch/tpfwb-backend:0.2.0 --backend-digest sha256:... \
+ *     --worker-image ghcr.io/humdek-unibe-ch/tpfwb-worker:0.2.0 --worker-digest sha256:... \
+ *     --scheduler-image ghcr.io/humdek-unibe-ch/tpfwb-scheduler:0.2.0 --scheduler-digest sha256:... \
  *     --frontend-range ">=0.2.0 <0.3.0" --migration-range "Version...A..Version...B" \
- *     --out releases/core/selfhelp-core-0.2.0.json
+ *     --out releases/core/tpfwb-core-0.2.0.json
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -85,19 +85,19 @@ import addFormats from 'ajv-formats';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const KIND_MAP = {
-  core: 'selfhelp-core-release',
-  frontend: 'selfhelp-frontend-release',
-  scheduler: 'selfhelp-scheduler-release',
-  worker: 'selfhelp-worker-release',
-  'mobile-preview': 'selfhelp-mobile-preview-release',
+  core: 'tpfwb-core-release',
+  frontend: 'tpfwb-frontend-release',
+  scheduler: 'tpfwb-scheduler-release',
+  worker: 'tpfwb-worker-release',
+  'mobile-preview': 'tpfwb-mobile-preview-release',
 };
 
 const SCHEMA_FILE = {
-  'selfhelp-core-release': 'core-release.schema.json',
-  'selfhelp-frontend-release': 'frontend-release.schema.json',
-  'selfhelp-scheduler-release': 'scheduler-release.schema.json',
-  'selfhelp-worker-release': 'worker-release.schema.json',
-  'selfhelp-mobile-preview-release': 'mobile-preview-release.schema.json',
+  'tpfwb-core-release': 'core-release.schema.json',
+  'tpfwb-frontend-release': 'frontend-release.schema.json',
+  'tpfwb-scheduler-release': 'scheduler-release.schema.json',
+  'tpfwb-worker-release': 'worker-release.schema.json',
+  'tpfwb-mobile-preview-release': 'mobile-preview-release.schema.json',
 };
 
 export function assembleRelease(kindArg, args, seedRaw = {}) {
@@ -107,9 +107,9 @@ export function assembleRelease(kindArg, args, seedRaw = {}) {
   delete seed.security; // never inherit a signature; sign-release.mjs re-signs.
 
   let body;
-  if (kind === 'selfhelp-core-release') body = buildCore(args, seed);
-  else if (kind === 'selfhelp-frontend-release') body = buildFrontend(args, seed);
-  else if (kind === 'selfhelp-mobile-preview-release') body = buildMobilePreview(args, seed);
+  if (kind === 'tpfwb-core-release') body = buildCore(args, seed);
+  else if (kind === 'tpfwb-frontend-release') body = buildFrontend(args, seed);
+  else if (kind === 'tpfwb-mobile-preview-release') body = buildMobilePreview(args, seed);
   else body = buildService(kind, args, seed);
 
   validateUnsigned(kind, body);
@@ -135,8 +135,8 @@ function releasedAt(args, seed, version) {
 function buildCore(args, seed) {
   const version = required(args, 'version');
   return prune({
-    kind: 'selfhelp-core-release',
-    id: str(args.id) || `selfhelp-core-${version}`,
+    kind: 'tpfwb-core-release',
+    id: str(args.id) || `tpfwb-core-${version}`,
     version,
     channel: str(args.channel) || seed.channel || 'stable',
     releasedAt: releasedAt(args, seed, version),
@@ -164,13 +164,13 @@ function buildCore(args, seed) {
 function buildFrontend(args, seed) {
   const version = required(args, 'version');
   // builtFrom is informational build provenance; a seeded value must not
-  // survive when the new image was built with a different @selfhelp/shared.
+  // survive when the new image was built with a different @tpfwb/shared.
   const builtFrom = { ...(seed.builtFrom ?? {}) };
   const sharedPackageVersion = str(args['shared-package-version']);
   if (sharedPackageVersion) builtFrom.sharedPackageVersion = sharedPackageVersion;
   return prune({
-    kind: 'selfhelp-frontend-release',
-    id: str(args.id) || `selfhelp-frontend-${version}`,
+    kind: 'tpfwb-frontend-release',
+    id: str(args.id) || `tpfwb-frontend-${version}`,
     version,
     channel: str(args.channel) || seed.channel || 'stable',
     releasedAt: releasedAt(args, seed, version),
@@ -205,8 +205,8 @@ function buildMobilePreview(args, seed) {
   }
 
   return prune({
-    kind: 'selfhelp-mobile-preview-release',
-    id: str(args.id) || `selfhelp-mobile-preview-${version}`,
+    kind: 'tpfwb-mobile-preview-release',
+    id: str(args.id) || `tpfwb-mobile-preview-${version}`,
     version,
     channel: str(args.channel) || seed.channel || 'stable',
     releasedAt: releasedAt(args, seed, version),
@@ -237,11 +237,11 @@ function buildMobilePreview(args, seed) {
 
 function buildService(kind, args, seed) {
   const version = required(args, 'version');
-  const idPrefix = kind === 'selfhelp-scheduler-release' ? 'scheduler' : 'worker';
+  const idPrefix = kind === 'tpfwb-scheduler-release' ? 'scheduler' : 'worker';
   const requiredApiVersion = str(args['required-api-version']) || seed.backendCompatibility?.requiredApiVersion;
   return prune({
     kind,
-    id: str(args.id) || `selfhelp-${idPrefix}-${version}`,
+    id: str(args.id) || `tpfwb-${idPrefix}-${version}`,
     version,
     channel: str(args.channel) || seed.channel || 'stable',
     releasedAt: releasedAt(args, seed, version),
