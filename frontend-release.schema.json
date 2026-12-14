@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/frontend-release.schema.json",
-    "title": "SelfHelp frontend release (signed)",
-    "description": "A signed SelfHelp frontend release: a ready-built Next.js standalone image with backend compatibility metadata. Consumed by sh-manager.",
+    "$id": "https://tpfwb.app/schemas/frontend-release.schema.json",
+    "title": "TPF Workbench frontend release (signed)",
+    "description": "A signed TPF Workbench frontend release: a ready-built Next.js standalone image with backend compatibility metadata. Consumed by tpfwb-manager.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-frontend-release"},
+        "kind": {"const": "tpfwb-frontend-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "channel": {"type": "string", "enum": ["stable", "beta", "nightly", "test"]},

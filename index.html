@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SelfHelp Registry</title>
+  <title>TPF Workbench Registry</title>
   <style>
     :root {
       --bg: #f4efe4;
@@ -287,16 +287,16 @@
 <body>
   <main class="wrap">
     <section class="hero">
-      <h1>SelfHelp Registry</h1>
+      <h1>TPF Workbench Registry</h1>
       <p class="lede">
-        The official catalog of SelfHelp <strong>platform releases</strong> (backend, frontend,
-        worker, scheduler Docker images consumed by the SelfHelp Manager) and
-        <strong>plugins</strong> (advertised to SelfHelp hosts). Everything resolves from
+        The official catalog of TPF Workbench <strong>platform releases</strong> (backend, frontend,
+        worker, scheduler Docker images consumed by the TPF Workbench Manager) and
+        <strong>plugins</strong> (advertised to TPF Workbench hosts). Everything resolves from
         <code>registry.json</code>; each version links a signed release document.
       </p>
       <div class="meta">
         <span class="pill">Registry file: <a href="./registry.json">registry.json</a></span>
-        <span class="pill">Source repo: <a href="https://github.com/humdek-unibe-ch/sh2-plugin-registry">GitHub</a></span>
+        <span class="pill">Source repo: <a href="https://github.com/humdek-unibe-ch/tpfwb-registry">GitHub</a></span>
         <span class="pill" id="published-at">Published: loading...</span>
       </div>
     </section>
@@ -308,7 +308,7 @@
 
     <h2 class="section-title">Platform releases</h2>
     <p class="section-sub">
-      Signed Docker image releases installed and updated by the SelfHelp Manager,
+      Signed Docker image releases installed and updated by the TPF Workbench Manager,
       one card per component with its newest release expanded and older versions
       listed below. Digests are the exact images a manager verifies before pulling.
     </p>
@@ -317,7 +317,7 @@
 
     <h2 class="section-title">Plugins</h2>
     <p class="section-sub">
-      Installable CMS plugins, one card per plugin. Each version states the SelfHelp
+      Installable CMS plugins, one card per plugin. Each version states the TPF Workbench
       core and plugin-API ranges it requires; hosts enforce these during install and
       core updates.
     </p>
@@ -483,10 +483,10 @@
     function frontendBody(doc) {
       if (!doc) return noDetail();
       const built = doc.builtFrom && doc.builtFrom.sharedPackageVersion
-        ? '<p class="desc">Built with <code>@selfhelp/shared ' + esc(doc.builtFrom.sharedPackageVersion) + '</code>.</p>' : '';
+        ? '<p class="desc">Built with <code>@tpfwb/shared ' + esc(doc.builtFrom.sharedPackageVersion) + '</code>.</p>' : '';
       const images = doc.image ? '<p class="images">' + imageLine('frontend', doc) + '</p>' : '';
       const reqs = doc.backendCompatibility ? reqsHtml([
-        doc.backendCompatibility.requiredCoreRange ? 'SelfHelp core <code>' + esc(doc.backendCompatibility.requiredCoreRange) + '</code>' : '',
+        doc.backendCompatibility.requiredCoreRange ? 'TPF Workbench core <code>' + esc(doc.backendCompatibility.requiredCoreRange) + '</code>' : '',
         doc.backendCompatibility.requiredApiVersion ? 'API version <code>' + esc(doc.backendCompatibility.requiredApiVersion) + '</code>' : '',
       ]) : '';
       return built + images + reqs;
@@ -504,7 +504,7 @@
         ? '<p class="desc">Bundled mobile plugins: <code>' + esc(doc.bundledPlugins.map((p) => p.id + '@' + p.version).join(', ')) + '</code></p>'
         : '<p class="desc">No native mobile plugins are bundled; plugin styles fall back to open-on-web.</p>';
       const reqs = reqsHtml([
-        doc.backendCompatibility && doc.backendCompatibility.requiredCoreRange ? 'SelfHelp core <code>' + esc(doc.backendCompatibility.requiredCoreRange) + '</code>' : '',
+        doc.backendCompatibility && doc.backendCompatibility.requiredCoreRange ? 'TPF Workbench core <code>' + esc(doc.backendCompatibility.requiredCoreRange) + '</code>' : '',
         doc.backendCompatibility && doc.backendCompatibility.requiredApiVersion ? 'API version <code>' + esc(doc.backendCompatibility.requiredApiVersion) + '</code>' : '',
         doc.mobileRendererVersion ? 'Mobile renderer <code>' + esc(doc.mobileRendererVersion) + '</code>' : '',
         doc.reactNativeVersion ? 'React Native <code>' + esc(doc.reactNativeVersion) + '</code>' : '',
@@ -517,7 +517,7 @@
       const description = (manifest && manifest.description) || 'No description provided.';
       const compat = (release && release.compatibility) || {};
       const reqs = reqsHtml([
-        compat.core ? 'SelfHelp core <code>' + esc(compat.core) + '</code>' : '',
+        compat.core ? 'TPF Workbench core <code>' + esc(compat.core) + '</code>' : '',
         compat.pluginApi ? 'Plugin API <code>' + esc(compat.pluginApi) + '</code>' : '',
         manifest && manifest.compatibility && manifest.compatibility.php ? 'PHP <code>' + esc(manifest.compatibility.php) + '</code>' : '',
         release && Array.isArray(release.dependencies && release.dependencies.plugins) && release.dependencies.plugins.length > 0
@@ -564,7 +564,7 @@
         links = [
           homepage ? '<a href="' + esc(homepage) + '">Homepage</a>' : '',
           manifestHref ? '<a href="' + esc(manifestHref) + '">Manifest</a>' : '',
-          archiveHref ? '<a href="' + esc(archiveHref) + '">Download .shplugin</a>' : '',
+          archiveHref ? '<a href="' + esc(archiveHref) + '">Download .tpfwbplugin</a>' : '',
         ];
       }
       const releaseHref = absUrl(newest.ref.releaseUrl);
@@ -658,11 +658,11 @@
     // --- Load -----------------------------------------------------------------
 
     const PLATFORM_META = {
-      core: { title: 'SelfHelp Core', sub: 'backend + worker + scheduler images (one release, three images)' },
-      frontend: { title: 'SelfHelp Frontend', sub: 'Next.js standalone image served behind the manager\u2019s proxy' },
-      scheduler: { title: 'SelfHelp Scheduler', sub: 'standalone scheduler release ref (image also ships with core)' },
-      worker: { title: 'SelfHelp Worker', sub: 'standalone worker release ref (image also ships with core)' },
-      mobilePreview: { title: 'SelfHelp Mobile Preview', sub: 'Expo web preview image served at /mobile-preview' },
+      core: { title: 'TPF Workbench Core', sub: 'backend + worker + scheduler images (one release, three images)' },
+      frontend: { title: 'TPF Workbench Frontend', sub: 'Next.js standalone image served behind the manager\u2019s proxy' },
+      scheduler: { title: 'TPF Workbench Scheduler', sub: 'standalone scheduler release ref (image also ships with core)' },
+      worker: { title: 'TPF Workbench Worker', sub: 'standalone worker release ref (image also ships with core)' },
+      mobilePreview: { title: 'TPF Workbench Mobile Preview', sub: 'Expo web preview image served at /mobile-preview' },
     };
 
     async function loadVersions(refs, releasesMeta) {

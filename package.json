@@ -1,13 +1,13 @@
 {
-    "name": "@selfhelp/plugin-registry-scripts",
+    "name": "@tpfwb/plugin-registry-scripts",
     "private": true,
-    "version": "1.1.4",
-    "description": "SelfHelp plugin registry tooling: canonical signed-payload builder + Ed25519 signer reused by every plugin's publish workflow.",
+    "version": "0.1.0",
+    "description": "TPF Workbench plugin registry tooling: canonical signed-payload builder + Ed25519 signer reused by every plugin's publish workflow.",
     "license": "MPL-2.0",
     "type": "module",
     "bin": {
-        "selfhelp-plugin-sign": "scripts/sign.mjs",
-        "selfhelp-plugin-build-release": "scripts/build-plugin-release.mjs"
+        "tpfwb-plugin-sign": "scripts/sign.mjs",
+        "tpfwb-plugin-build-release": "scripts/build-plugin-release.mjs"
     },
     "scripts": {
         "sign": "node scripts/sign.mjs",

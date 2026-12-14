@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/mobile-preview-release.schema.json",
-    "title": "SelfHelp mobile-preview release (signed)",
-    "description": "A signed SelfHelp mobile-preview release: a ready-built Expo web export image (served under /mobile-preview with a narrow same-origin backend proxy) plus backend compatibility metadata, the advertised mobile renderer contract version, and the curated bundled-plugin set. Peer of frontend-release.schema.json. Consumed by sh-manager. Mirrors @selfhelp/shared MobilePreviewRelease.",
+    "$id": "https://tpfwb.app/schemas/mobile-preview-release.schema.json",
+    "title": "TPF Workbench mobile-preview release (signed)",
+    "description": "A signed TPF Workbench mobile-preview release: a ready-built Expo web export image (served under /mobile-preview with a narrow same-origin backend proxy) plus backend compatibility metadata, the advertised mobile renderer contract version, and the curated bundled-plugin set. Peer of frontend-release.schema.json. Consumed by tpfwb-manager. Mirrors @tpfwb/shared MobilePreviewRelease.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "mobileRendererVersion", "reactNativeVersion", "expoSdkVersion", "bundledPlugins", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-mobile-preview-release"},
+        "kind": {"const": "tpfwb-mobile-preview-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "channel": {"type": "string", "enum": ["stable", "beta", "nightly", "test"]},
@@ -26,17 +26,17 @@
         "mobileRendererVersion": {
             "type": "string",
             "minLength": 1,
-            "description": "The mobile renderer contract version this image advertises (semver). Plugin compatibility.mobile ranges are gated against this by the SelfHelp Manager preflight."
+            "description": "The mobile renderer contract version this image advertises (semver). Plugin compatibility.mobile ranges are gated against this by the TPF Workbench Manager preflight."
         },
         "reactNativeVersion": {
             "type": "string",
             "minLength": 1,
-            "description": "React Native version the preview image was built with. Plugin compatibility.reactNative ranges are gated against this by the SelfHelp Manager preflight."
+            "description": "React Native version the preview image was built with. Plugin compatibility.reactNative ranges are gated against this by the TPF Workbench Manager preflight."
         },
         "expoSdkVersion": {
             "type": "string",
             "minLength": 1,
-            "description": "Expo SDK version the preview image was built with. Plugin compatibility.expoSdk ranges are gated against this by the SelfHelp Manager preflight."
+            "description": "Expo SDK version the preview image was built with. Plugin compatibility.expoSdk ranges are gated against this by the TPF Workbench Manager preflight."
         },
         "bundledPlugins": {
             "type": "array",

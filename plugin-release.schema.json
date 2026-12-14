@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/plugin-release.schema.json",
-    "title": "SelfHelp plugin release (signed)",
-    "description": "A standalone, signed plugin release document referenced from the unified registry index (registry.json plugins[].releaseUrl). The CMS/backend follows the ref, Ed25519-verifies the signature against the trusted keys, then downloads + checksum-verifies the .shplugin from artifacts.archiveUrl. Mirrors @selfhelp/shared PluginRelease, the SelfHelp Manager Zod schema, and the backend config/schemas/registry/plugin-release.schema.json. Naming: release docs express compatibility on two axes (compatibility.core + compatibility.pluginApi); the author-facing plugin.json manifest keeps compatibility.selfhelp + pluginApiVersion.",
+    "$id": "https://tpfwb.app/schemas/plugin-release.schema.json",
+    "title": "TPF Workbench plugin release (signed)",
+    "description": "A standalone, signed plugin release document referenced from the unified registry index (registry.json plugins[].releaseUrl). The CMS/backend follows the ref, Ed25519-verifies the signature against the trusted keys, then downloads + checksum-verifies the .tpfwbplugin from artifacts.archiveUrl. Mirrors @tpfwb/shared PluginRelease, the TPF Workbench Manager Zod schema, and the backend config/schemas/registry/plugin-release.schema.json. Naming: release docs express compatibility on two axes (compatibility.core + compatibility.pluginApi); the author-facing plugin.json manifest keeps compatibility.tpfwb + pluginApiVersion.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "official", "compatibility", "artifacts", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-plugin-release"},
+        "kind": {"const": "tpfwb-plugin-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "releasedAt": {"type": "string", "description": "ISO-8601 publish timestamp stamped by build-plugin-release.mjs; older releases may lack it."},
@@ -18,11 +18,11 @@
             "required": ["core", "pluginApi"],
             "additionalProperties": false,
             "properties": {
-                "core": {"type": "string", "minLength": 1, "description": "Semver range of SelfHelp core versions this plugin runs on."},
+                "core": {"type": "string", "minLength": 1, "description": "Semver range of TPF Workbench core versions this plugin runs on."},
                 "pluginApi": {"type": "string", "minLength": 1, "description": "Semver range of host plugin-API versions this plugin runs on."},
-                "mobile": {"type": "string", "minLength": 1, "description": "Semver range of the host mobile renderer contract (mobileRendererVersion) this plugin's mobile package supports. Additive; absent for web-only plugins. Gated by the SelfHelp Manager against the selected mobile-preview image's mobileRendererVersion."},
-                "reactNative": {"type": "string", "minLength": 1, "description": "Semver range of React Native versions this plugin's mobile package supports. Gated by the SelfHelp Manager against the selected mobile-preview image's reactNativeVersion."},
-                "expoSdk": {"type": "string", "minLength": 1, "description": "Semver range of Expo SDK versions this plugin's mobile package supports. Gated by the SelfHelp Manager against the selected mobile-preview image's expoSdkVersion."}
+                "mobile": {"type": "string", "minLength": 1, "description": "Semver range of the host mobile renderer contract (mobileRendererVersion) this plugin's mobile package supports. Additive; absent for web-only plugins. Gated by the TPF Workbench Manager against the selected mobile-preview image's mobileRendererVersion."},
+                "reactNative": {"type": "string", "minLength": 1, "description": "Semver range of React Native versions this plugin's mobile package supports. Gated by the TPF Workbench Manager against the selected mobile-preview image's reactNativeVersion."},
+                "expoSdk": {"type": "string", "minLength": 1, "description": "Semver range of Expo SDK versions this plugin's mobile package supports. Gated by the TPF Workbench Manager against the selected mobile-preview image's expoSdkVersion."}
             }
         },
         "dependencies": {
@@ -49,7 +49,7 @@
             "additionalProperties": false,
             "properties": {
                 "manifestUrl": {"type": "string", "minLength": 1},
-                "archiveUrl": {"type": "string", "minLength": 1, "description": "URL of the signed .shplugin artifact."},
+                "archiveUrl": {"type": "string", "minLength": 1, "description": "URL of the signed .tpfwbplugin artifact."},
                 "sha256": {"type": "string", "pattern": "^(sha256:)?[A-Fa-f0-9]{64}$"}
             }
         },

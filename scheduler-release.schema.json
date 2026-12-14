@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/scheduler-release.schema.json",
-    "title": "SelfHelp scheduler release (signed)",
-    "description": "A signed SelfHelp scheduled-jobs runner release: a ready-built image that runs the per-instance scheduled-jobs loop. Built from the same core source as the backend but pinned and resolved as a first-class artifact so an instance can run a distinct scheduler version. Consumed by sh-manager.",
+    "$id": "https://tpfwb.app/schemas/scheduler-release.schema.json",
+    "title": "TPF Workbench scheduler release (signed)",
+    "description": "A signed TPF Workbench scheduled-jobs runner release: a ready-built image that runs the per-instance scheduled-jobs loop. Built from the same core source as the backend but pinned and resolved as a first-class artifact so an instance can run a distinct scheduler version. Consumed by tpfwb-manager.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-scheduler-release"},
+        "kind": {"const": "tpfwb-scheduler-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "channel": {"type": "string", "enum": ["stable", "beta", "nightly", "test"]},

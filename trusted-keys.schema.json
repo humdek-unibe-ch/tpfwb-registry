@@ -1,7 +1,7 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/trusted-keys.schema.json",
-    "title": "SelfHelp registry trusted keys",
+    "$id": "https://tpfwb.app/schemas/trusted-keys.schema.json",
+    "title": "TPF Workbench registry trusted keys",
     "description": "Public Ed25519 keys used to verify signed core/frontend releases. Only the public half is ever published here.",
     "type": "object",
     "required": ["schemaVersion", "keys"],

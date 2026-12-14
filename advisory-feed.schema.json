@@ -1,8 +1,8 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/advisory-feed.schema.json",
-    "title": "SelfHelp security advisory feed",
-    "description": "Security advisories affecting core/frontend/plugin versions. sh-manager blocks updates to advisory-blocked versions and recommends a fixed version.",
+    "$id": "https://tpfwb.app/schemas/advisory-feed.schema.json",
+    "title": "TPF Workbench security advisory feed",
+    "description": "Security advisories affecting core/frontend/plugin versions. tpfwb-manager blocks updates to advisory-blocked versions and recommends a fixed version.",
     "type": "object",
     "required": ["schemaVersion", "advisories"],
     "additionalProperties": false,

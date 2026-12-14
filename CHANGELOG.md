@@ -1,20 +1,59 @@
-<!--
-SPDX-FileCopyrightText: 2026 Humdek, University of Bern
-SPDX-License-Identifier: MPL-2.0
--->
 # Changelog
 
-All notable changes to the **SelfHelp plugin & platform registry** are documented
-here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+## 0.1.0 - 2026-12-12
 
-This file tracks the **registry content and tooling** (schemas, scripts, layout,
-trust model), not the versions of the individual plugins or platform releases it
-serves — those are versioned in their own repositories and pinned per entry.
+First version as TPF Workbench (`@tpfwb/plugin-registry-scripts`). The entries of the earlier versions follow below, under "Before TPF Workbench".
 
-## [1.1.4] - 2026-12-04
+Formerly: `sh2-plugin-registry`, `@selfhelp/plugin-registry-scripts` 1.0.0 to 1.1.4; entries below.
 
-### Changed
+### What this package contains (summary of the work before the rebrand)
+
+#### Catalogue format
+
+- registry.json index of release refs (core, frontend, scheduler, worker, plugins, mobilePreview)
+- Per-kind signed release documents under releases/<kind>/
+- Schemas for core, frontend, scheduler, worker, mobile-preview, plugin releases and advisories
+- Unified layout with manifests/ and artifacts/ beside the index
+- requiresManager floor on the registry index
+- Empty plugins[] after retiring incompatible SurveyJS releases (pre-rebrand)
+
+#### Signing
+
+- Canonical JSON + Ed25519 signing for release documents (sign-release.mjs)
+- Plugin archive signed-payload builder (sign.mjs) reused by every plugin publish flow
+- Trusted keys file (keys/trusted-keys.json) and trust-field guards
+- Deterministic dev fixture key for local tests; production key via env
+- keygen subcommand for Ed25519 key pairs
+
+#### Release assembly
+
+- assemble-release.mjs builds unsigned platform releases from images, digests and compatibility
+- build-plugin-release.mjs maps plugin.json onto a schema-valid plugin release
+- publish-release.mjs and add-release-ref.mjs for index updates
+- Auto workflows for core and mobile-preview candidate resolution
+- Mobile-preview descriptor seeding (renderer, RN, Expo, bundled plugins)
+
+#### Validation
+
+- ajv validate of registry.json against registry.schema.json
+- validate-unified.mjs: every release document, signature and schema gate
+- guard:trust checks that trust fields stay consistent
+- Unit tests for assemble, publish helpers, plugin release mapping and candidate resolve
+
+#### Publishing
+
+- GitHub Pages build-registry workflow republishes the empty-or-filled catalogue
+- publish-core-release workflow for platform kinds
+- Bin names for the shared signing CLIs used by plugin repositories
+- Advisory feed schema (advisories list; cleared at the rebrand)
+
+## Before TPF Workbench
+
+The entries of the versions before the rebrand, as they were written, one heading level down. Names in them are the new ones (the map renamed them); version numbers are the old ones.
+
+### [1.1.4] - 2026-12-04
+
+#### Changed
 
 - **No legacy mobile-preview shapes.** `assemble-release.mjs` and the
   auto-mobile-preview workflow take `reactNativeVersion` / `expoSdkVersion` from
@@ -24,44 +63,44 @@ serves — those are versioned in their own repositories and pinned per entry.
   `mobilePreview` on every registry index (an empty array is fine). Covered by
   the assemble-release unit test that refuses a builtFrom-only seed.
 - **Plugin manifest schema synced with the host for plugin API 0.5.0**
-  (`sh-selfhelp_backend` task `2026-12-04-sh1-leftovers`).
+  (`tpfwb-backend` task `2026-12-04-sh1-leftovers`).
   `plugin-manifest.schema.json` is again byte-identical to
-  `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`: a route
+  `tpfwb-backend/docs/plugins/plugin-manifest.schema.json`: a route
   declares `permissions`, the shorthand `permission` is refused.
 
-### Removed
+#### Removed
 
-- **The 11 retired `sh2-shp-survey-js` releases (0.1.0 to 0.3.4).** Their refs
+- **The 11 retired `tpfwb-pl-survey_js` releases (0.1.0 to 0.3.4).** Their refs
   in `registry.json` `plugins[]`, signed release documents, manifest snapshots,
-  `.shplugin` artifacts and the ten unreferenced `artifacts/sh2-shp-survey-js-0.2.*`
+  `.tpfwbplugin` artifacts and the ten unreferenced `artifacts/tpfwb-pl-survey_js-0.2.*`
   folders are gone. Every one declared `compatibility.pluginApi >=0.1.0 <0.2.0`
   (no current host can install it) and a route `permission`, which the synced
   manifest schema refuses, so `build-registry` could not validate their
   snapshots. `plugins[]` is empty until SurveyJS 0.5.0 is published through its
   signed release flow (decided 2026-12-05).
-- **The `sh2-shp-survey-js` 0.4.0 release published on `origin/main`.** It was
+- **The `tpfwb-pl-survey_js` 0.4.0 release published on `origin/main`.** It was
   dropped when merging `origin/main`, for the same reason: its manifest still
   declares the route `permission` shorthand, which the synced manifest schema
   refuses. The merge keeps the index's new `publishedAt`.
 
-## [1.1.3] - 2026-12-04
+### [1.1.3] - 2026-12-04
 
-### Changed
+#### Changed
 
 - **Plugin manifest schema synced with the host for plugin API 0.4.0**
-  (`sh-selfhelp_backend` `main`, PR #76). `plugin-manifest.schema.json` is again
-  byte-identical to `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`
+  (`tpfwb-backend` `main`, PR #76). `plugin-manifest.schema.json` is again
+  byte-identical to `tpfwb-backend/docs/plugins/plugin-manifest.schema.json`
   and accepts `security.requestHeaders` (request headers a plugin lets through
-  the host's CORS allow-list). Without it the publish of `sh2-shp-survey-js`
+  the host's CORS allow-list). Without it the publish of `tpfwb-pl-survey_js`
   0.4.0 failed its manifest validation.
 
-## [1.1.2] - 2026-11-27
+### [1.1.2] - 2026-11-27
 
-### Changed
+#### Changed
 
 - **Plugin manifest schema synced with the host for plugin API 0.2.0** (core
-  0.1.52, `@selfhelp/shared` 1.31.0). `plugin-manifest.schema.json` is again
-  byte-identical to `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`
+  0.1.52, `@tpfwb/shared` 1.31.0). `plugin-manifest.schema.json` is again
+  byte-identical to `tpfwb-backend/docs/plugins/plugin-manifest.schema.json`
   and accepts the new host-hook keys: `styles[].resourceFields`,
   `scheduledJobs[].resourceFields` / `label` / `actionPlannable` /
   `configSchema` / `timeoutSeconds`, `recurringJobs`, `cacheCategories`,
@@ -69,9 +108,9 @@ serves — those are versioned in their own repositories and pinned per entry.
   manifests still validate. The CI drift check compares against host `main`, so
   merge the backend first.
 
-## [1.1.1] - 2026-11-18
+### [1.1.1] - 2026-11-18
 
-### Added
+#### Added
 
 - **`apiRoutes[].public` on the plugin manifest schema.** Optional boolean on
   each route item in `plugin-manifest.schema.json`. When true, the host stores
@@ -80,23 +119,23 @@ serves — those are versioned in their own repositories and pinned per entry.
   refused at install/update/sync (F09 / contract C3). Older published manifests
   that omit the key remain valid.
 
-## [1.1.0] - 2026-06-24
+### [1.1.0] - 2026-06-24
 
-### Added
+#### Added
 
-- **`selfhelp-mobile-preview` release kind.** The registry now serves the Expo
+- **`tpfwb-mobile-preview` release kind.** The registry now serves the Expo
   **web export** image used for in-browser mobile preview behind the CMS, as an
   independently versioned, signed artifact (`mobile-preview-release.schema.json`).
   `registry.json` gains an optional `mobilePreview[]` array (additive
   `registry.schemaVersion` `1.1`). Its release doc mirrors the frontend shape
   plus `mobileRendererVersion` (the mobile renderer contract, mirroring
-  `@selfhelp/shared` `MOBILE_RENDERER_VERSION`) and `bundledPlugins[]` (the
+  `@tpfwb/shared` `MOBILE_RENDERER_VERSION`) and `bundledPlugins[]` (the
   curated official-plugin packages baked into the image). This is **not** the EAS
-  app binary (`selfhelp-mobile-release`, still design-only). See
+  app binary (`tpfwb-mobile-release`, still design-only). See
   `docs/reference/mobile-preview-release.md`.
 - **Mobile-preview auto-staging.** A dedicated
   `.github/workflows/auto-mobile-preview-release.yml` consumes the
-  `mobile-preview-image-published` `repository_dispatch` from `sh-selfhelp_mobile`,
+  `mobile-preview-image-published` `repository_dispatch` from `tpfwb-mobile`,
   downloads the emitted (unsigned) descriptor, cross-checks the image digest, and
   runs the **same** `publish-release.mjs` chain (assemble seed → prod-sign → add
   ref → validate) to stage a reviewed PR. `publish-core-release.yml` also accepts
@@ -107,7 +146,7 @@ serves — those are versioned in their own repositories and pinned per entry.
   (web-only plugins simply omit it). The mobile preview gates a plugin's native
   rendering on this range vs the image's `mobileRendererVersion`.
 
-### Changed
+#### Changed
 
 - **`assemble-release.mjs` recovers mobile-preview RN/Expo from `builtFrom`.**
   When seeding a `mobile-preview` release via `--from <descriptor>`,
@@ -121,9 +160,9 @@ serves — those are versioned in their own repositories and pinned per entry.
   paths emit the canonical top-level fields. Covered by a new
   `assemble-release.test.mjs` regression case.
 
-## [1.0.2] - 2026-06-12
+### [1.0.2] - 2026-06-12
 
-### Added
+#### Added
 
 - **`releasedAt` is stamped on every platform release kind.**
   `assemble-release.mjs` now writes the publish timestamp into frontend /
@@ -140,15 +179,15 @@ serves — those are versioned in their own repositories and pinned per entry.
   cannot be backfilled without invalidating their Ed25519 signature), so
   every version row and card now shows when it was published.
 
-### Changed
+#### Changed
 
 - **Catalog header `Published:` timestamp is now human-readable**
   (`12 Jun 2026, 10:22 UTC` instead of the raw ISO string; the ISO value
   stays in the tooltip). All dates on the page render in UTC.
 
-## [1.0.1] - 2026-06-12
+### [1.0.1] - 2026-06-12
 
-### Added
+#### Added
 
 - **Catalog page shows platform releases, descriptions, and requirements.**
   `index.html` now renders two sections: **Platform releases** (core /
@@ -156,8 +195,8 @@ serves — those are versioned in their own repositories and pinned per entry.
   migration info, and the runtime requirements from each signed release
   document — frontend range, plugin API, MySQL/Redis/Mercure/PHP) and
   **Plugins** (name + description resolved from the manifest snapshot, the
-  SelfHelp core / plugin API / PHP ranges each version requires, and
-  homepage / manifest / `.shplugin` / release-document links). Cards degrade
+  TPF Workbench core / plugin API / PHP ranges each version requires, and
+  homepage / manifest / `.tpfwbplugin` / release-document links). Cards degrade
   to ref-only when a linked document cannot be fetched; advisory-blocked
   refs get a red `blocked by advisory` tag.
 
@@ -165,40 +204,40 @@ serves — those are versioned in their own repositories and pinned per entry.
   the beginner-friendly, ordered guide covering when to tag
   backend/frontend/plugin repos, what each tag triggers, how image digests
   flow into the `publish-core-release` workflow, the one-time
-  keys/secrets setup (`SELFHELP_SIGNING_KEY`,
-  `SELFHELP_SIGNING_KEY_ID`, `REGISTRY_PUSH_TOKEN`, cosign,
-  `keys/trusted-keys.json`, host `SELFHELP_PLUGIN_TRUSTED_KEYS`), and a
+  keys/secrets setup (`TPFWB_SIGNING_KEY`,
+  `TPFWB_SIGNING_KEY_ID`, `REGISTRY_PUSH_TOKEN`, cosign,
+  `keys/trusted-keys.json`, host `TPFWB_PLUGIN_TRUSTED_KEYS`), and a
   troubleshooting table. Linked from `README.md`, `docs/README.md`,
   `docs/operations/index.md`, and `docs/operations/publishing.md`.
 - **Production publisher key `prod` added to `keys/trusted-keys.json`.**
   Its public half is the same key hosts already trust by default
-  (backend `.env.default` `SELFHELP_PLUGIN_TRUSTED_KEYS`). Releases signed
-  by CI with `SELFHELP_SIGNING_KEY_ID=prod` now verify in
+  (backend `.env.default` `TPFWB_PLUGIN_TRUSTED_KEYS`). Releases signed
+  by CI with `TPFWB_SIGNING_KEY_ID=prod` now verify in
   `validate:unified`.
 
-### Removed
+#### Removed
 
-- **Deterministic bootstrap key `selfhelp-official-2026` retired.** Every
+- **Deterministic bootstrap key `tpfwb-official-2026` retired.** Every
   committed release document (core/frontend/scheduler/worker 0.1.0 and the
-  `sh2-shp-survey-js` 0.1.0/0.2.0 plugin releases) is re-signed with the
+  `tpfwb-pl-survey_js` 0.1.0/0.2.0 plugin releases) is re-signed with the
   production `prod` key, and the bootstrap entry is gone from
   `keys/trusted-keys.json` — `prod` is now the only trusted publisher key.
   The offline fallback in `scripts/sign-release.mjs` keeps deriving the same
   deterministic dev keypair but under the honest keyId
-  `selfhelp-dev-fixture`, which is intentionally NOT trusted: fixture-signed
+  `tpfwb-dev-fixture`, which is intentionally NOT trusted: fixture-signed
   documents fail `validate:unified` instead of masquerading as official.
 
-### Fixed
+#### Fixed
 
 - **`publish-core-release` failed every non-`test` run even with the signing
   secrets configured.** The "Refuse to dev-sign" guard read
-  `secrets.SELFHELP_SIGNING_KEY` inside a step-level `if:`, but the
+  `secrets.TPFWB_SIGNING_KEY` inside a step-level `if:`, but the
   `secrets` context is not available there (GitHub Actions contexts
   availability), so the check always saw an empty string and exited 1. The
   secrets are now mapped to job-scoped env and the guard checks `env.*`,
   matching the documented workaround.
 
-### Changed
+#### Changed
 
 - **Plugins are now multi-version release refs** (BREAKING, pre-release). `plugins[]`
   in `registry.json` is no longer an array of inline `pluginEntry` objects; it is
@@ -210,7 +249,7 @@ serves — those are versioned in their own repositories and pinned per entry.
   compatible with itself** instead of only the latest overall, and unifies the
   whole registry on one "release ref → signed document" model consumed by both
   installers (Manager = platform, CMS = plugins).
-  - New schema `plugin-release.schema.json` (mirrors `@selfhelp/shared`
+  - New schema `plugin-release.schema.json` (mirrors `@tpfwb/shared`
     `PluginRelease` + the backend `config/schemas/registry/plugin-release.schema.json`);
     `registry.schema.json` `plugins[]` now references `releaseRef` and the inline
     `pluginEntry` definition was removed.
@@ -222,17 +261,17 @@ serves — those are versioned in their own repositories and pinned per entry.
   - New `scripts/build-plugin-release.mjs` assembles an unsigned plugin-release
     document from a `plugin.json` manifest; it replaces the inline
     `scripts/build-registry-entry.mjs` (removed) and the
-    `selfhelp-plugin-build-registry-entry` bin (renamed to
-    `selfhelp-plugin-build-release`).
-  - Migrated `sh2-shp-survey-js` to two signed release refs (`0.1.0` compatible
+    `tpfwb-plugin-build-registry-entry` bin (renamed to
+    `tpfwb-plugin-build-release`).
+  - Migrated `tpfwb-pl-survey_js` to two signed release refs (`0.1.0` compatible
     with core `>=0.1.0 <0.2.0`; `0.2.0` requiring `>=0.2.0 <0.3.0`), replacing the
     stale `0.2.7`–`0.2.20` inline entries/manifests.
 
-### Added
+#### Added
 
 - **Unified registry**: in addition to the plugin catalogue, `registry.json` now
   serves signed **core**, **frontend**, **scheduler**, and **worker** release
-  metadata consumed by the SelfHelp Manager (`sh-manager`). There is no second
+  metadata consumed by the TPF Workbench Manager (`tpfwb-manager`). There is no second
   registry.
   - New top-level fields: `requiresManager`, `core[]`, `frontend[]`,
     `scheduler[]`, `worker[]`, `trustedKeysUrl`, `advisoriesUrl`. Plugins use the
@@ -248,7 +287,7 @@ serves — those are versioned in their own repositories and pinned per entry.
     `pickSchedulerForCore` / `pickWorkerForCore` resolution.
 - **Release signing**: `scripts/sign-release.mjs` signs a core/frontend/scheduler/
   worker release document with Ed25519 over its canonical JSON (without the
-  `security` block) — byte-compatible with the manager's `@shm/registry` and the
+  `security` block) — byte-compatible with the manager's `@tpfwb/manager-registry` and the
   host PHP `SignedPayloadBuilder`.
 - **Unified validation**: `scripts/validate-unified.mjs` (`npm run validate:unified`,
   also run in CI) validates the index and every signed release and re-verifies its
@@ -260,13 +299,13 @@ serves — those are versioned in their own repositories and pinned per entry.
   trusted keys, advisories, and `requiresManager`; full layout in
   `docs/reference/registry-layout.md`. Added this changelog.
 
-## [1.0.0] - 2026-05-22
+### [1.0.0] - 2026-05-22
 
-### Added
+#### Added
 
 - Initial public **plugin** registry served at
-  <https://humdek-unibe-ch.github.io/sh2-plugin-registry/>, seeded into every
-  SelfHelp host as the read-only `humdek-public` source.
+  <https://humdek-unibe-ch.github.io/tpfwb-registry/>, seeded into every
+  TPF Workbench host as the read-only `humdek-public` source.
 - Canonical signed-payload builder + Ed25519 signer (`scripts/sign.mjs`),
   registry-entry assembler (`scripts/build-registry-entry.mjs`), trust-field guard
   (`scripts/guard-trust-fields.mjs`), and registry-schema validation.

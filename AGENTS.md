@@ -4,10 +4,10 @@ Before returning anything print in chat `❤️AGENTS.md` so that we know the ru
 
 ## Project Overview
 
-This repository is the official **SelfHelp public plugin registry**. It
+This repository is the official **TPF Workbench public plugin registry**. It
 publishes a single `registry.json` over GitHub Pages at
-<https://humdek-unibe-ch.github.io/sh2-plugin-registry/>. Every
-SelfHelp host ships with this URL pre-seeded as the system-managed
+<https://humdek-unibe-ch.github.io/tpfwb-registry/>. Every
+TPF Workbench host ships with this URL pre-seeded as the system-managed
 `humdek-public` plugin source (see backend migration
 `Version20260522110723.php`).
 
@@ -19,8 +19,8 @@ It contains:
 - per-version signed release docs
   (`releases/{plugins,core,frontend,scheduler,worker}/<id>-<version>.json`),
 - per-version manifest snapshots (`manifests/<id>-<version>.json`),
-- per-version `.shplugin` install artifacts (`artifacts/<id>-<version>.shplugin`),
-- the canonical Ed25519 signing CLIs (`scripts/sign.mjs` for the `.shplugin`
+- per-version `.tpfwbplugin` install artifacts (`artifacts/<id>-<version>.tpfwbplugin`),
+- the canonical Ed25519 signing CLIs (`scripts/sign.mjs` for the `.tpfwbplugin`
   payload, `scripts/sign-release.mjs` for release docs),
 - the plugin-release builder (`scripts/build-plugin-release.mjs`),
 - the trust-field guard (`scripts/guard-trust-fields.mjs`),
@@ -34,20 +34,20 @@ in this repo. Plugins themselves live in their own repositories under
 
 ## Critical execution rule
 
-This project lives inside the multi-repository SelfHelp ecosystem.
+This project lives inside the multi-repository TPF Workbench ecosystem.
 Always obey the `AGENTS.md` of the repository whose files you are
 editing. The canonical Multi-Repository AGENTS.md Rule lives at
-`sh-selfhelp_backend/docs/plugins/multi-repo-agents-md.md`.
+`tpfwb-backend/docs/plugins/multi-repo-agents-md.md`.
 
 When editing files in this registry repo, also re-read:
 
-- the host backend `AGENTS.md` (`sh-selfhelp_backend/AGENTS.md`)
+- the host backend `AGENTS.md` (`tpfwb-backend/AGENTS.md`)
   before changing anything that affects schema semantics
   (`plugin-manifest.schema.json`, signing payload format, signing
   rules, trust levels);
 - the canonical signing rules in
-  `sh-selfhelp_backend/docs/plugins/signing.md` and
-  `sh-selfhelp_backend/docs/plugins/trust-levels.md` before changing
+  `tpfwb-backend/docs/plugins/signing.md` and
+  `tpfwb-backend/docs/plugins/trust-levels.md` before changing
   anything in `scripts/sign.mjs` or the trust-field guard.
 
 All paths are repository-relative inside the operator's workspace;
@@ -63,10 +63,10 @@ priority order:
    here MUST keep `scripts/sign.mjs` byte-identical with the PHP
    builder. The cross-impl test fixture lives in the backend repo
    (`tests/Plugin/Security/CrossImplPayloadParityTest.php`).
-2. The canonical schemas in `sh-selfhelp_backend/docs/plugins/`
+2. The canonical schemas in `tpfwb-backend/docs/plugins/`
    (manifest, registry, lock).
 3. The trust/capability rules in
-   `sh-selfhelp_backend/docs/plugins/trust-levels.md` and
+   `tpfwb-backend/docs/plugins/trust-levels.md` and
    `security-model.md`.
 4. The CI workflow in this repo.
 5. This `AGENTS.md`.
@@ -78,7 +78,7 @@ the canonical source from this side.
 
 ## Documentation Rules
 
-These rules apply to every documentation change in active SelfHelp2 repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
+These rules apply to every documentation change in active TPF Workbench repositories. Copy this section unchanged across repository `AGENTS.md` files so agents get the same documentation contract without following a central link.
 
 - Organize documentation by audience and purpose, not by implementation history: `docs/developer/` for technical architecture/workflow docs, `docs/user/` for non-technical feature/admin/operator guides, `docs/reference/` for exact contracts/tables/schemas/API details, `docs/cookbook/` for task recipes, `docs/operations/` for install/deploy/publish/runbooks, and `docs/archive/` for historical notes.
 - Every docs root should have `docs/README.md` as the navigation entrypoint. Tiny repos may keep documentation in the root `README.md` until they need more than one doc. Preserve canonical exceptions such as backend `docs/plugins/` when moving files would break important links; add indexes/status notes first, migrate only after references are updated.
@@ -100,7 +100,7 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 - Publish to GitHub Pages.
 - Hold a vendored copy of `plugin-manifest.schema.json` for offline
   validation. **The vendored copy MUST stay byte-identical to
-  `sh-selfhelp_backend/docs/plugins/plugin-manifest.schema.json`.**
+  `tpfwb-backend/docs/plugins/plugin-manifest.schema.json`.**
   The CI step "Verify plugin-manifest.schema.json is in sync with
   the host" enforces this.
 
@@ -117,8 +117,8 @@ These rules apply to every documentation change in active SelfHelp2 repositories
   refuses such entries.
 - Do not commit private Ed25519 signing keys. Production keys live
   exclusively in GitHub Actions secrets
-  (`SELFHELP_SIGNING_KEY`,
-  `SELFHELP_SIGNING_KEY_ID`).
+  (`TPFWB_SIGNING_KEY`,
+  `TPFWB_SIGNING_KEY_ID`).
 - Do not bypass the schema validation step in CI.
 - Do not include any runtime plugin code in this repo. Each plugin's
   own repository is the source for `manifests/` and `artifacts/`
@@ -162,7 +162,7 @@ ref and adds the following semantic constraints to an `official` release:
 
 If a real production signing key is not yet wired up, declare entries
 as `trustLevel: "untrusted"`. Hosts running with
-`SELFHELP_PLUGIN_REQUIRE_SIGNATURE=true` (the default) will refuse to
+`TPFWB_PLUGIN_REQUIRE_SIGNATURE=true` (the default) will refuse to
 install untrusted entries; that is the intended state during the
 bootstrap phase.
 
@@ -171,16 +171,16 @@ bootstrap phase.
 The plugin author runs the plugin's own `scripts/publish-to-registry.mjs`
 which:
 
-1. Builds the `.shplugin` (the install artifact the backend downloads + extracts;
+1. Builds the `.tpfwbplugin` (the install artifact the backend downloads + extracts;
    the backend self-hosts the runtime, so loose ESM bundles are no longer
    published here).
-2. Computes SHA-256 of the `.shplugin`.
+2. Computes SHA-256 of the `.tpfwbplugin`.
 3. Calls this repo's `scripts/build-plugin-release.mjs` to map the manifest onto
    a `plugin-release.schema.json` document (pinning the archive sha256), then
    `scripts/sign-release.mjs` to Ed25519-sign it into
    `releases/plugins/<plugin-id>-<version>.json`.
-4. Copies the manifest to `manifests/<plugin-id>-<version>.json`, the `.shplugin`
-   to `artifacts/<plugin-id>-<version>.shplugin`, and adds the release **ref**
+4. Copies the manifest to `manifests/<plugin-id>-<version>.json`, the `.tpfwbplugin`
+   to `artifacts/<plugin-id>-<version>.tpfwbplugin`, and adds the release **ref**
    (`{id, version, channel, releaseUrl}`) to `registry.json` `plugins[]`
    (multi-version: keeps every other version, replaces only the same id+version).
 5. Commits + pushes — this repo's workflow republishes the static
@@ -204,7 +204,7 @@ Run from the repo root:
   for any specific manifest file.
 - `node scripts/sign.mjs keygen` — one-off bootstrap of an Ed25519
   signing keypair (private key goes into CI secrets, public key into
-  the host's `SELFHELP_PLUGIN_TRUSTED_KEYS` env).
+  the host's `TPFWB_PLUGIN_TRUSTED_KEYS` env).
 
 ## Coding style
 

@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/worker-release.schema.json",
-    "title": "SelfHelp worker release (signed)",
-    "description": "A signed SelfHelp Messenger worker release: a ready-built image that consumes the per-instance background queue (plugin operations, async jobs). Built from the same core source as the backend but pinned and resolved as a first-class artifact so an instance can run a distinct worker version. Consumed by sh-manager.",
+    "$id": "https://tpfwb.app/schemas/worker-release.schema.json",
+    "title": "TPF Workbench worker release (signed)",
+    "description": "A signed TPF Workbench Messenger worker release: a ready-built image that consumes the per-instance background queue (plugin operations, async jobs). Built from the same core source as the backend but pinned and resolved as a first-class artifact so an instance can run a distinct worker version. Consumed by tpfwb-manager.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "image", "digest", "backendCompatibility", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-worker-release"},
+        "kind": {"const": "tpfwb-worker-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "channel": {"type": "string", "enum": ["stable", "beta", "nightly", "test"]},

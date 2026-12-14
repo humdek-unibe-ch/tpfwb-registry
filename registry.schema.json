@@ -1,8 +1,8 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/plugin-registry.schema.json",
-    "title": "SelfHelp plugin registry (canonical v1.0)",
-    "description": "Schema for registry.json files served as a SelfHelp plugin source. One canonical schema across the public registry, private registries, and the embedded ResolvedSource the backend hands to the installer. See docs/plugins/registry-and-channels.md.",
+    "$id": "https://tpfwb.app/schemas/plugin-registry.schema.json",
+    "title": "TPF Workbench plugin registry (canonical v1.0)",
+    "description": "Schema for registry.json files served as a TPF Workbench plugin source. One canonical schema across the public registry, private registries, and the embedded ResolvedSource the backend hands to the installer. See docs/plugins/registry-and-channels.md.",
     "type": "object",
     "required": ["schemaVersion", "plugins", "mobilePreview"],
     "additionalProperties": false,
@@ -14,7 +14,7 @@
         },
         "requiresManager": {
             "type": "string",
-            "description": "Minimum SelfHelp Manager (sh-manager) semver range that can consume this registry."
+            "description": "Minimum TPF Workbench Manager (tpfwb-manager) semver range that can consume this registry."
         },
         "publishedAt": {
             "type": "string",
@@ -45,12 +45,12 @@
         },
         "core": {
             "type": "array",
-            "description": "SelfHelp core releases (signed backend/worker/scheduler image sets).",
+            "description": "TPF Workbench core releases (signed backend/worker/scheduler image sets).",
             "items": {"$ref": "#/$defs/releaseRef"}
         },
         "frontend": {
             "type": "array",
-            "description": "SelfHelp frontend releases (signed Next.js standalone images).",
+            "description": "TPF Workbench frontend releases (signed Next.js standalone images).",
             "items": {"$ref": "#/$defs/releaseRef"}
         },
         "scheduler": {
@@ -68,7 +68,7 @@
         },
         "mobilePreview": {
             "type": "array",
-            "description": "SelfHelp mobile-preview releases (signed Expo web-export images served under /mobile-preview). Required on every registry index (an empty array is fine): one ref per version, each pointing at a signed mobile-preview-release.schema.json document.",
+            "description": "TPF Workbench mobile-preview releases (signed Expo web-export images served under /mobile-preview). Required on every registry index (an empty array is fine): one ref per version, each pointing at a signed mobile-preview-release.schema.json document.",
             "items": {"$ref": "#/$defs/releaseRef"}
         }
     },

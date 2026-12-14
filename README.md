@@ -3,18 +3,18 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 -->
 
-# sh2-plugin-registry
+# tpfwb-registry
 
-The **one official SelfHelp v2 registry**. It serves both the **plugin catalogue**
-(every SelfHelp host ships with this URL as the seeded `humdek-public` plugin
+The **one official TPF Workbench v2 registry**. It serves both the **plugin catalogue**
+(every TPF Workbench host ships with this URL as the seeded `humdek-public` plugin
 source, so admins see the catalogue the moment they open
 `Admin -> Plugins -> Available`) and the signed **platform release** metadata —
-**core**, **frontend**, **scheduler**, and **worker** — consumed by the SelfHelp
-Manager (`sh-manager`). There is no second registry.
+**core**, **frontend**, **scheduler**, and **worker** — consumed by the TPF Workbench
+Manager (`tpfwb-manager`). There is no second registry.
 
-> **Site URL:** <https://humdek-unibe-ch.github.io/sh2-plugin-registry/>
+> **Site URL:** <https://humdek-unibe-ch.github.io/tpfwb-registry/>
 >
-> **Source repository:** <https://github.com/humdek-unibe-ch/sh2-plugin-registry>
+> **Source repository:** <https://github.com/humdek-unibe-ch/tpfwb-registry>
 
 ## How a host uses this repo
 
@@ -23,7 +23,7 @@ When an admin opens the **Available** tab, the host calls `GET /cms-api/v1/admin
 ## Repository layout
 
 ```text
-sh2-plugin-registry/
+tpfwb-registry/
 ├── registry.json                  # the file every host downloads
 ├── registry.schema.json           # canonical pluginEntry schema
 ├── plugin-manifest.schema.json    # canonical plugin.json schema
@@ -33,6 +33,10 @@ sh2-plugin-registry/
 ```
 
 `registry.json` is validated against `registry.schema.json` on every push, and `scripts/guard-trust-fields.mjs` rejects any `official`/`reviewed` entry that still carries placeholder or `dev` signing fields. Until the pipeline is wired with a real production key, entries must declare `trustLevel: "untrusted"`.
+
+At the TPF Workbench rebrand the catalogue **starts empty** (no release refs, no
+artifacts or manifests). The first signed releases under the new names are a
+follow-up after the runbook; see [docs/operations/publishing.md](docs/operations/publishing.md).
 
 ## Local scripts
 

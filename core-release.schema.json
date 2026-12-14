@@ -1,13 +1,13 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "https://selfhelp.app/schemas/core-release.schema.json",
-    "title": "SelfHelp core release (signed)",
-    "description": "A signed SelfHelp core release: ready-built backend/worker/scheduler image set with compatibility + migration metadata. Consumed by sh-manager. See docs/reference/registry-layout.md.",
+    "$id": "https://tpfwb.app/schemas/core-release.schema.json",
+    "title": "TPF Workbench core release (signed)",
+    "description": "A signed TPF Workbench core release: ready-built backend/worker/scheduler image set with compatibility + migration metadata. Consumed by tpfwb-manager. See docs/reference/registry-layout.md.",
     "type": "object",
     "required": ["kind", "id", "version", "channel", "minimumDirectUpgradeFrom", "pluginApiVersion", "backend", "worker", "scheduler", "frontendCompatibility", "database", "security"],
     "additionalProperties": true,
     "properties": {
-        "kind": {"const": "selfhelp-core-release"},
+        "kind": {"const": "tpfwb-core-release"},
         "id": {"type": "string", "minLength": 1},
         "version": {"type": "string", "minLength": 1},
         "channel": {"type": "string", "enum": ["stable", "beta", "nightly", "test"]},
