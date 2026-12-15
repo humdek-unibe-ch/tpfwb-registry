@@ -5,7 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 /**
  * Unit coverage for the plugin-release publish helper (the unified registry's
  * plugin half, mirroring registry-publish.test.mjs for the platform half):
- *   - pluginApiRange: 0.x caret semantics (every pre-1.0 minor is breaking).
+ *   - pluginApiRange: a bare version is a minimum within its major (F308, F367).
  *   - buildPluginRelease: maps a plugin.json manifest onto a schema-valid,
  *     UNSIGNED plugin release document with the resolved cross-repo axis names
  *     (manifest compatibility.tpfwb -> release compatibility.core, manifest
@@ -32,9 +32,9 @@ function manifest(overrides = {}) {
   };
 }
 
-test('pluginApiRange applies 0.x caret semantics (pre-1.0 minor is breaking)', () => {
-  assert.equal(pluginApiRange('0.1.0'), '>=0.1.0 <0.2.0');
-  assert.equal(pluginApiRange('0.2.5'), '>=0.2.5 <0.3.0');
+test('pluginApiRange reads a bare version as a minimum within its major (F367)', () => {
+  assert.equal(pluginApiRange('0.1.0'), '>=0.1.0 <1.0.0');
+  assert.equal(pluginApiRange('0.2.5'), '>=0.2.5 <1.0.0');
   assert.equal(pluginApiRange('1.2.3'), '>=1.2.3 <2.0.0');
 });
 
@@ -48,7 +48,7 @@ test('buildPluginRelease maps the manifest onto a schema-valid release document'
   // Resolved cross-repo axis names: manifest.compatibility.tpfwb -> core,
   // manifest.pluginApiVersion -> compatibility.pluginApi (range).
   assert.equal(release.compatibility.core, '>=0.1.0 <0.2.0');
-  assert.equal(release.compatibility.pluginApi, '>=0.1.0 <0.2.0');
+  assert.equal(release.compatibility.pluginApi, '>=0.1.0 <1.0.0');
   assert.equal(release.artifacts.sha256, `sha256:${SHA}`);
   assert.equal(release.artifacts.archiveUrl, `${BASE}artifacts/tpfwb-pl-survey_js-0.1.0.tpfwbplugin`);
   assert.equal(release.artifacts.manifestUrl, `${BASE}manifests/tpfwb-pl-survey_js-0.1.0.json`);

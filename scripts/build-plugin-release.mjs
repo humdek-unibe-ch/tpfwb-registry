@@ -17,8 +17,8 @@ SPDX-License-Identifier: MPL-2.0
  * It maps the author-facing manifest axes onto the release axes (the resolved
  * cross-repo naming): manifest `compatibility.tpfwb` -> release
  * `compatibility.core`; manifest `pluginApiVersion` -> release
- * `compatibility.pluginApi` (a `>=x.y.0 <x.(y+1).0` range for 0.x, `>=x.y.z
- * <(x+1).0.0` for >=1.0); manifest `security.trustLevel === "official"` ->
+ * `compatibility.pluginApi` (`>=x.y.z <(x+1).0.0`: the bare version is a
+ * minimum within its major, as the backend reads it, F308/F367); manifest `security.trustLevel === "official"` ->
  * release `official`. The `security` block is deliberately left to
  * `sign-release.mjs` so the canonical payload that gets signed is exactly the
  * document this script emits. The output is validated against
@@ -46,17 +46,16 @@ const CHANNELS = ['stable', 'beta', 'nightly', 'test'];
 
 /**
  * Derive the plugin-API compatibility RANGE from a single declared
- * `pluginApiVersion`. Pre-1.0 every MINOR is breaking (SemVer caret on 0.x),
- * so `0.1.0` -> `>=0.1.0 <0.2.0`; `1.2.3` -> `>=1.2.3 <2.0.0`.
+ * `pluginApiVersion`. A bare version is a minimum within its major (rule 7.20,
+ * F308; the backend's `PluginCompatibility::pluginApiSatisfied`): the host
+ * must have the same major and be at least that version, also on 0.x
+ * (F367). `0.1.0` -> `>=0.1.0 <1.0.0`; `1.2.3` -> `>=1.2.3 <2.0.0`.
  */
 export function pluginApiRange(version) {
   const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(version));
   if (!m) throw new Error(`pluginApiVersion "${version}" is not a semver.`);
   const major = Number(m[1]);
-  const minor = Number(m[2]);
-  const patch = Number(m[3]);
-  if (major === 0) return `>=${major}.${minor}.${patch} <${major}.${minor + 1}.0`;
-  return `>=${major}.${minor}.${patch} <${major + 1}.0.0`;
+  return `>=${m[1]}.${m[2]}.${m[3]} <${major + 1}.0.0`;
 }
 
 /**
