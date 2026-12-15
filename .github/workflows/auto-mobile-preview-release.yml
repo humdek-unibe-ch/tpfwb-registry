@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
       - run: npm ci || npm install
 
       # Normalise the inputs from either trigger into a single set of vars.
