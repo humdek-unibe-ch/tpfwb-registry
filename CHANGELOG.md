@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Node 26 in CI workflows (D294)
+
 ## 0.1.0 - 2026-12-12
 
 First version as TPF Workbench (`@tpfwb/plugin-registry-scripts`). The entries of the earlier versions follow below, under "Before TPF Workbench".
