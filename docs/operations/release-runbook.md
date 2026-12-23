@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Release engineers and maintainers, including first-time publishers.
 Status: active.
 Applies to: `tpfwb-registry`, `tpfwb-backend`, `tpfwb-frontend`, and every plugin repo (for example `tpfwb-pl-survey_js`).
-Last verified: 2026-12-12.
+Last verified: 2026-12-23 (plugin versions are plain semver, rule 7.9); 2026-12-12.
 Source of truth: `.github/workflows/auto-core-release.yml`, `.github/workflows/publish-core-release.yml`, `.github/workflows/build-registry.yml`, `scripts/resolve-core-candidate.mjs`, `scripts/publish-release.mjs`, `scripts/sign-release.mjs`, `keys/trusted-keys.json`, backend `.github/workflows/docker-release.yml`, frontend `.github/workflows/frontend-release.yml`, and the plugin `publish-to-registry.yml` workflows.
 
 This is the "do this, then this" guide. It answers four questions:
@@ -279,8 +279,9 @@ automatic.
 cd tpfwb-pl-survey_js
 # 1. Bump the version in plugin.json (and keep CHANGELOG.md in sync —
 #    the GitHub Release body is extracted from the matching section).
-#    Version semantics: patch = code only, minor = has a DB migration,
-#    major = breaking (pluginApiVersion / compatibility changes).
+#    Version semantics: patch = fix, minor = new, major = breaking
+#    (pluginApiVersion / compatibility changes). Any of them may ship a
+#    migration.
 # 2. Commit, push, wait for green.
 git add -A && git commit -m "release: 0.3.0" && git push
 # 3. Tag (must match plugin.json version) and push the tag.
@@ -317,8 +318,8 @@ Available** on the next refresh.
 Versioning rules while the platform is pre-1.0 (`0.x`): every **minor** is
 allowed to be breaking; tag versions always equal the version inside the repo
 (`package.json` for frontend, `plugin.json` for plugins). Plugin semantics:
-**patch** = code only, **minor** = ships a DB migration, **major** = breaking
-change.
+**patch** = fix, **minor** = new, **major** = breaking change; the number says
+nothing about migrations.
 
 ## 7. Troubleshooting
 
