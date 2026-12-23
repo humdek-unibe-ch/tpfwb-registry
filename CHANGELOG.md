@@ -5,6 +5,9 @@
 - Node 26 in CI workflows (D294)
 - Packages raised to their newest versions: `libsodium-wrappers` 0.9.0, `semver` 7.8.6, `ajv` 8.20.0
 - Schema validation uses `scripts/validate-schema.mjs`; `ajv-cli` is removed
+- GitHub Actions pinned by commit
+- Test releases recommend `redis:8.8`
+- Plugin manifest schema: six section settings, including `track_clicks` (F701)
 
 ## 0.1.0 - 2026-12-12
 

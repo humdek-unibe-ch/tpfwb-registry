@@ -61,7 +61,7 @@ const SEEDS = {
       redis: {
         supportedVersions: '>=7.0.0 <8.0.0',
         recommendedVersion: '7.2',
-        recommendedImage: 'redis:7.2',
+        recommendedImage: 'redis:8.8',
       },
       mercure: {
         supportedVersions: '>=0.15.0 <1.0.0',
