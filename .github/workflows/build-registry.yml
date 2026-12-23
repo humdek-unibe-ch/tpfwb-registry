@@ -46,16 +46,14 @@ jobs:
               with:
                   node-version: "26"
 
-            - name: Install ajv-cli
-              run: npm install -g ajv-cli ajv-formats
+            - name: Install dependencies
+              run: npm ci
 
             - name: Validate registry.json
-              run: ajv validate -c ajv-formats -s registry.schema.json -d registry.json --strict=false
+              run: node scripts/validate-schema.mjs registry.schema.json registry.json
 
             - name: Validate unified registry + verify signed core/frontend/scheduler/worker releases
-              run: |
-                  npm ci || npm install
-                  npm run validate:unified
+              run: npm run validate:unified
 
             - name: Registry script unit tests (assemble-release)
               run: npm test
@@ -106,7 +104,7 @@ jobs:
                       shopt -s nullglob
                       for f in manifests/*.json; do
                           echo "Validating $f"
-                          ajv validate -c ajv-formats -s plugin-manifest.schema.json -d "$f" --strict=false || exit 1
+                          node scripts/validate-schema.mjs plugin-manifest.schema.json "$f" || exit 1
                       done
                   fi
 

@@ -200,7 +200,7 @@ Run from the repo root:
 - `npm test` — offline unit tests for release assembly, publishing, and resolver behavior.
 - `npm run guard:trust` — refuses placeholder/dev signing fields on
   `official`/`reviewed` entries.
-- `npx ajv validate -c ajv-formats -s plugin-manifest.schema.json -d manifests/<file>.json --strict=false`
+- `node scripts/validate-schema.mjs plugin-manifest.schema.json manifests/<file>.json`
   for any specific manifest file.
 - `node scripts/sign.mjs keygen` — one-off bootstrap of an Ed25519
   signing keypair (private key goes into CI secrets, public key into
