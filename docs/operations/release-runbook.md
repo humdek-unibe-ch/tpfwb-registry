@@ -227,7 +227,7 @@ workflow**, fill in:
 | `channel` | `stable` | `stable` REQUIRES the production signing secrets; use `test` only for rehearsal |
 | `seed_from` | `releases/core/tpfwb-core-0.1.0.json` | Recommended: copies runtime/database fields you do not want to retype |
 | `digests` | `{"backend":"sha256:...","worker":"sha256:...","scheduler":"sha256:..."}` | The three digests from step 1 |
-| `metadata` | `{"minUpgradeFrom":"0.1.0","migrationRange":"Version20260501000000..Version20260605081254"}` | Optional; anything not given comes from `seed_from` |
+| `metadata` | `{"minUpgradeFrom":"0.1.0","migrationRange":"Version20261222090234..Version20261222090237"}` | Optional; anything not given comes from `seed_from` |
 
 The workflow assembles `releases/core/tpfwb-core-0.2.0.json`, signs it with
 the production key, adds the ref to `registry.json`, re-validates everything,

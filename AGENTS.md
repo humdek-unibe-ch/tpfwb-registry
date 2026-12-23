@@ -8,8 +8,8 @@ This repository is the official **TPF Workbench public plugin registry**. It
 publishes a single `registry.json` over GitHub Pages at
 <https://humdek-unibe-ch.github.io/tpfwb-registry/>. Every
 TPF Workbench host ships with this URL pre-seeded as the system-managed
-`humdek-public` plugin source (see backend migration
-`Version20260522110723.php`).
+`humdek-public` plugin source (see backend
+`db/seed/plugin_sources.sql`).
 
 This repo is **static content + JSON validation + signing tooling**.
 It contains:

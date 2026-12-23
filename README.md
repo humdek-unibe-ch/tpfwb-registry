@@ -18,7 +18,7 @@ Manager (`tpfwb-manager`). There is no second registry.
 
 ## How a host uses this repo
 
-When an admin opens the **Available** tab, the host calls `GET /cms-api/v1/admin/plugins/available`, fetches `<base-url>/registry.json` for every enabled plugin source, merges the entries with the installed list, and returns the deduplicated set to the UI. The default `humdek-public` source is seeded by the host migration `Version20260522110723` and is read-only via the admin UI.
+When an admin opens the **Available** tab, the host calls `GET /cms-api/v1/admin/plugins/available`, fetches `<base-url>/registry.json` for every enabled plugin source, merges the entries with the installed list, and returns the deduplicated set to the UI. The default `humdek-public` source is seeded by the host (backend `db/seed/plugin_sources.sql`) and is read-only via the admin UI.
 
 ## Repository layout
 

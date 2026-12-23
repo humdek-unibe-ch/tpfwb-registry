@@ -3,7 +3,7 @@
 Audience: Plugin authors and registry maintainers.
 Status: active.
 Applies to: `tpfwb-registry`.
-Last verified: 2026-12-12.
+Last verified: 2026-12-23 (where the default source is seeded); 2026-12-12.
 Source of truth: `registry.json`, `registry.schema.json`, `plugin-release.schema.json`, `core-release.schema.json`, `frontend-release.schema.json`, `scheduler-release.schema.json`, `worker-release.schema.json`, `mobile-preview-release.schema.json`, `compatibility.schema.json`, `trusted-keys.schema.json`, `advisory-feed.schema.json`, `plugin-manifest.schema.json`, and the repository tree.
 
 ## Unified registry (core + frontend + plugins)
@@ -119,7 +119,7 @@ Every plugin version that ships through this registry has:
 
 When an admin opens the **Available** tab, the host calls `GET /cms-api/v1/admin/plugins/available`. The backend walks every enabled `PluginSource`, fetches `<base-url>/registry.json` for each, merges the entries with the installed-plugin list, and returns the deduplicated set to the UI.
 
-The default `humdek-public` source is seeded by the host migration `Version20260522110723`. It is read-only via the admin UI: admins can disable it but cannot edit its URL, kind, or trust level, which prevents pointing the "official" channel at an attacker-controlled URL.
+The default `humdek-public` source is seeded by the host (backend `db/seed/plugin_sources.sql`). It is read-only via the admin UI: admins can disable it but cannot edit its URL, kind, or trust level, which prevents pointing the "official" channel at an attacker-controlled URL.
 
 ## Release validation
 
