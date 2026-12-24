@@ -65,9 +65,9 @@ jobs:
       TPFWB_SIGNING_KEY: ${{ secrets.TPFWB_SIGNING_KEY }}
       TPFWB_SIGNING_KEY_ID: ${{ secrets.TPFWB_SIGNING_KEY_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
 
@@ -108,7 +108,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open reviewed pull request
-        uses: peter-evans/create-pull-request@v6
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: publish/${{ inputs.kind }}-${{ inputs.version }}
           title: "Publish ${{ inputs.kind }} ${{ inputs.version }} (${{ inputs.channel }})"

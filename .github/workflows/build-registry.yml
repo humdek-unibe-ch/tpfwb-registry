@@ -40,22 +40,20 @@ jobs:
         name: Validate registry + manifests
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: "26"
 
-            - name: Install ajv-cli
-              run: npm install -g ajv-cli ajv-formats
+            - name: Install dependencies
+              run: npm ci
 
             - name: Validate registry.json
-              run: ajv validate -c ajv-formats -s registry.schema.json -d registry.json --strict=false
+              run: node scripts/validate-schema.mjs registry.schema.json registry.json
 
             - name: Validate unified registry + verify signed core/frontend/scheduler/worker releases
-              run: |
-                  npm ci || npm install
-                  npm run validate:unified
+              run: npm run validate:unified
 
             - name: Registry script unit tests (assemble-release)
               run: npm test
@@ -106,7 +104,7 @@ jobs:
                       shopt -s nullglob
                       for f in manifests/*.json; do
                           echo "Validating $f"
-                          ajv validate -c ajv-formats -s plugin-manifest.schema.json -d "$f" --strict=false || exit 1
+                          node scripts/validate-schema.mjs plugin-manifest.schema.json "$f" || exit 1
                       done
                   fi
 
@@ -119,13 +117,13 @@ jobs:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   # Full history: releases-meta.json derives each release's
                   # publish date from the commit that first added its file.
                   fetch-depth: 0
 
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: "26"
 
@@ -142,10 +140,10 @@ jobs:
             # settings with "GitHub Actions" as the build source. The
             # configure-pages action cannot auto-enable Pages with the
             # default GITHUB_TOKEN.
-            - uses: actions/configure-pages@v6
-            - uses: actions/upload-pages-artifact@v4
+            - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+            - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
               with:
                   path: _site
 
             - id: deployment
-              uses: actions/deploy-pages@v4
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -3,8 +3,8 @@
 Audience: Plugin authors, platform release engineers, and registry maintainers.
 Status: active.
 Applies to: `tpfwb-registry`.
-Last verified: 2026-12-12.
-Source of truth: `scripts/build-plugin-release.mjs`, `scripts/sign.mjs`, `scripts/sign-release.mjs`, `scripts/assemble-release.mjs`, `scripts/publish-release.mjs`, `scripts/add-release-ref.mjs`, `scripts/validate-unified.mjs`, `.github/workflows/build-registry.yml`, `.github/workflows/publish-core-release.yml`, `.github/workflows/auto-core-release.yml`, and `.github/workflows/auto-mobile-preview-release.yml`.
+Last verified: 2026-12-23.
+Source of truth: `scripts/build-plugin-release.mjs`, `scripts/sign.mjs`, `scripts/sign-release.mjs`, `scripts/assemble-release.mjs`, `scripts/publish-release.mjs`, `scripts/add-release-ref.mjs`, `scripts/validate-schema.mjs`, `scripts/validate-unified.mjs`, `.github/workflows/build-registry.yml`, `.github/workflows/publish-core-release.yml`, `.github/workflows/auto-core-release.yml`, and `.github/workflows/auto-mobile-preview-release.yml`.
 
 > Just want the ordered, copy-paste release steps? Read the
 > [release runbook](release-runbook.md) first — this page is the full
@@ -349,10 +349,10 @@ doc.
 
 Every push to `main` (and every PR against it) triggers `.github/workflows/build-registry.yml`, which:
 
-1. Validates `registry.json` against `registry.schema.json` (`ajv validate`).
+1. Validates `registry.json` against `registry.schema.json` (`node scripts/validate-schema.mjs`).
 2. Runs `scripts/guard-trust-fields.mjs` against `registry.json` (see [signing.md](signing.md)).
 3. Verifies `plugin-manifest.schema.json` is byte-identical to the canonical host copy (fetched from `tpfwb-backend`); a drift fails the build.
-4. Validates each manifest under `manifests/` against `plugin-manifest.schema.json`.
+4. Validates each manifest under `manifests/` against `plugin-manifest.schema.json` (`node scripts/validate-schema.mjs`).
 5. On `main` only: publishes the repository contents (excluding `.git` and `.github`) to GitHub Pages.
 
 Plugins do not run their own build step inside this repo; they push the pre-built `.tpfwbplugin` artifact, the manifest file, and the **signed plugin-release document + ref** via the `publish-to-registry` script.
