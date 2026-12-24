@@ -2,11 +2,12 @@
 
 ## Unreleased
 
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
 - Node 26 in CI workflows (D294)
 - Packages raised to their newest versions: `libsodium-wrappers` 0.9.0, `semver` 7.8.6, `ajv` 8.20.0
 - Schema validation uses `scripts/validate-schema.mjs`; `ajv-cli` is removed
 - GitHub Actions pinned by commit
-- Test releases recommend `redis:8.8`
+- Test releases recommend `redis:8.8` and `dunglas/mercure:v1.1.9`, with the ranges `>=8 <9` and `>=1.1 <2`
 - Plugin manifest schema: six section settings, including `track_clicks` (F701)
 
 ## 0.1.0 - 2026-12-12
